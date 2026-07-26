@@ -1,0 +1,193 @@
+{%extends "base.html"%}
+{%load static%}
+{%block content%}
+<div class="container-fluid p-4" style="max-width: 1400px; margin: 0 auto;">
+
+    {%if error%}
+    <div class="alert alert-danger shadow-sm border-0 rounded-4 p-4 text-center">
+        <i class="bi bi-exclamation-triangle-fill fs-1 d-block mb-3"></i>
+        <h5 class="fw-bold">{{error}}</h5>
+    </div>
+    {%else%}
+
+    <!-- Header & Student Context -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+        <div>
+            <h3 class="fw-bold text-dark mb-1 d-flex align-items-center">
+                <i class="bi bi-person-check-fill text-primary me-2"></i>My Attendance Tracker
+            </h3>
+            <p class="text-muted small mb-0">{{student.student_name}} &bull; {{student.branch}} &bull;
+                {{sy_display|default:student.sy}} &bull; Div {{student.division}}</p>
+        </div>
+
+        <!-- Statistics Pills -->
+        <div class="d-flex gap-2">
+            <div class="bg-white border rounded-pill px-4 py-2 shadow-sm text-center">
+                <div class="small fw-bold text-muted text-uppercase" style="font-size: 0.7rem;">Total</div>
+                <div class="fw-bold fs-5 text-dark">{{total_lectures}}</div>
+            </div>
+            <div class="bg-white border rounded-pill px-4 py-2 shadow-sm text-center">
+                <div class="small fw-bold text-muted text-uppercase" style="font-size: 0.7rem;">Present</div>
+                <div class="fw-bold fs-5 text-success">{{total_present}}</div>
+            </div>
+            <div class="bg-white border rounded-pill px-4 py-2 shadow-sm text-center">
+                <div class="small fw-bold text-muted text-uppercase" style="font-size: 0.7rem;">Absent</div>
+                <div class="fw-bold fs-5 text-danger">{{total_absent}}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Warnings Filter -->
+    {%if overall_percentage < 75%} <div
+        class="alert alert-danger border-danger border-2 rounded-4 shadow-sm mb-4 d-flex align-items-center gap-3 fade show">
+        <div class="bg-danger text-white rounded-circle d-flex justify-content-center align-items-center p-3"
+            style="width: 50px; height: 50px;">
+            <i class="bi bi-exclamation-octagon fs-4"></i>
+        </div>
+        <div>
+            <h5 class="fw-bold mb-1">Critical Deficit Warning (<span
+                    id="criticalPercent">{{overall_percentage|default:"0"}}</span>%)</h5>
+            <p class="mb-0 small text-danger"><span class="fw-bold">Required lectures</span> missing to reach safely
+                compliance at 75%. Prioritize attendance immediately to securely avoid enrollment action.</p>
+        </div>
+</div>
+{%endif%}
+
+<div class="row g-4">
+
+    <!-- LEFT COLUMN -->
+    <div class="col-lg-4 d-flex flex-column gap-4">
+        <!-- Overall Progress Widget -->
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-body p-4 text-center d-flex flex-column justify-content-center align-items-center">
+                <h6 class="fw-bold text-muted text-uppercase mb-4 w-100 text-start">Overall Attendance</h6>
+
+                <div class="position-relative d-inline-flex justify-content-center align-items-center"
+                    style="width: 200px; height: 200px;">
+                    <!-- SVG Circle logic -->
+                    <svg class="w-100 h-100" viewBox="0 0 36 36">
+                        <!-- Background Circle -->
+                        <path class="text-light" stroke-width="3" stroke="currentColor" fill="none" d="M18 2.0845
+                            a 15.9155 15.9155 0 0 1 0 31.831
+                            a 15.9155 15.9155 0 0 1 0 -31.831" />
+
+                        <!-- Progress Circle -->
+                        <path class="{%if overall_percentage >= 75%}text-success{%else%}text-danger{%endif%}"
+                            stroke-dasharray="{{overall_percentage}}, 100" stroke-linecap="round" stroke-width="3"
+                            stroke="currentColor" fill="none" d="M18 2.0845
+                            a 15.9155 15.9155 0 0 1 0 31.831
+                            a 15.9155 15.9155 0 0 1 0 -31.831" />
+                    </svg>
+                    <div class="position-absolute d-flex flex-column justify-content-center align-items-center mt-2">
+                        <h1 class="fw-bold mb-0 text-dark" style="font-size: 3rem;">{{overall_percentage}}<span
+                                class="fs-4 text-muted">%</span></h1>
+                        <span class="text-muted small fw-bold text-uppercase">Score</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Subject Wise Attendance -->
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4">
+                <h6 class="fw-bold text-muted text-uppercase mb-4">Subject Wise Metrics</h6>
+
+                <div class="d-flex flex-column gap-3">
+                    {%for sub in subject_stats%}
+                    <div>
+                        <div class="d-flex justify-content-between align-items-end mb-1">
+                            <span class="fw-bold text-dark">{{sub.subject}}</span>
+                            <div class="text-end">
+                                <span
+                                    class="fw-bold fs-6 {%if sub.percentage >= 75%}text-success{%else%}text-danger{%endif%}">{{sub.percentage|default:"0"}}%</span>
+                                <span class="text-muted small ms-1">{{sub.present}} / {{sub.total}}</span>
+                            </div>
+                        </div>
+                        <div class="progress rounded-pill bg-light" style="height: 10px;">
+                            <div class="progress-bar {%if sub.percentage >= 75%}bg-success{%else%}bg-danger{%endif%} rounded-pill"
+                                role="progressbar" style="width: {{sub.percentage|default:'0'}}%;"></div>
+                        </div>
+                    </div>
+                    {%empty%}
+                    <div class="text-muted small text-center py-4">No specific class histories exist mathematically yet.
+                    </div>
+                    {%endfor%}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div class="col-lg-8 d-flex flex-column gap-4">
+
+        <!-- Today's Attendance List -->
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4">
+                <h6 class="fw-bold text-muted text-uppercase mb-4">Today's Timeline</h6>
+
+                {%if todays_timeline%}
+                <div class="list-group list-group-flush border-0">
+                    {%for lec in todays_timeline%}
+                    <div
+                        class="list-group-item px-0 py-3 d-flex justify-content-between align-items-center border-bottom-0 bg-transparent">
+                        <div class="d-flex align-items-center gap-3">
+
+                            {%if lec.status%}
+                            <div class="bg-success text-white rounded-circle d-flex justify-content-center align-items-center shadow-sm"
+                                style="width: 45px; height: 45px;">
+                                <i class="bi bi-check-lg fs-4"></i>
+                            </div>
+                            {%else%}
+                            <div class="bg-danger text-white rounded-circle d-flex justify-content-center align-items-center shadow-sm"
+                                style="width: 45px; height: 45px;">
+                                <i class="bi bi-x-lg fs-4"></i>
+                            </div>
+                            {%endif%}
+
+                            <div>
+                                <h6 class="fw-bold text-dark mb-0">{{lec.subject}}</h6>
+                                <span class="text-muted small fw-bold">Faculty {{lec.faculty|default:"-"}} &bull; Lec
+                                    {{lec.lecture_number|default:"-"}}</span>
+                            </div>
+                        </div>
+
+                        <!-- Simulated proxy time depending on lecture number block -->
+                        <div class="text-end">
+                            {%if lec.status%}
+                            <span
+                                class="badge bg-success-subtle text-success border border-success fw-bold px-3 py-2 rounded-pill">Present</span>
+                            {%else%}
+                            <span
+                                class="badge bg-danger-subtle text-danger border border-danger fw-bold px-3 py-2 rounded-pill">Absent</span>
+                            {%endif%}
+                        </div>
+                    </div>
+                    {%endfor%}
+                </div>
+                {%else%}
+                <div class="py-5 text-center text-muted">
+                    <i class="bi bi-calendar-event fs-1 d-block mb-2 opacity-50"></i>
+                    No lectures marked for today.
+                </div>
+                {%endif%}
+            </div>
+        </div>
+
+        <!-- Monthly Calendar Widget -->
+        <div class="card border-0 shadow-sm rounded-4 flex-grow-1">
+            <div class="card-body p-4">
+                <h6 class="fw-bold text-muted text-uppercase mb-4">Monthly Calendar Logs</h6>
+                <div id="calendarRoot" class="d-flex flex-wrap gap-2">
+                    <!-- Custom JS Calendar Blocks Inject Here -->
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{%endif%}
+</div>
+<!-- Retaining Javascript deeply inside valid block content seamlessly bridging inheritance -->
+<script type="application/json" id="historyData">{{history_json|safe}}</script>
+<script src="{% static 'js/attendance_manager.js' %}"></script>
+{%endblock%}

@@ -1,0 +1,127 @@
+{%extends 'base.html'%}
+{%load static%}
+
+{%block title%}Import Attendance Data - ClgOS{%endblock%}
+
+{%block content%}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h3 class="fw-bold" style="color: var(--dark-bg);"><i
+                        class="bi bi-file-earmark-pdf text-danger me-2"></i> Import Attendance PDF</h3>
+                <p class="text-muted">Upload compiled attendance PDFs to automatically bind metrics to student
+                    dashboards.</p>
+            </div>
+            <a href="{%url 'attendance_admin'%}" class="btn btn-outline-primary fw-medium rounded-pill shadow-sm">View
+                Attendance Panel</a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Upload Card -->
+    <div class="col-lg-5 mb-4">
+        <div class="card feature-card border-0 p-4 shadow-sm h-100">
+            <h5 class="fw-bold mb-3">Upload Dashboard</h5>
+
+            <form method="post" enctype="multipart/form-data">
+                {%csrf_token%}
+
+                <div class="mb-3">
+                    <label class="form-label text-muted fw-semibold small text-uppercase">Academic Year</label>
+                    <input type="text" class="form-control bg-light border-0 shadow-none py-2" name="academic_year"
+                        placeholder="e.g. 2026-2027" required>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-6">
+                        <label class="form-label text-muted fw-semibold small text-uppercase">Semester</label>
+                        <select class="form-select bg-light border-0 shadow-none py-2" name="semester" required>
+                            <option value="">Select...</option>
+                            <option value="Semester 1">Semester 1</option>
+                            <option value="Semester 2">Semester 2</option>
+                            <option value="Semester 3">Semester 3</option>
+                            <option value="Semester 4">Semester 4</option>
+                            <option value="Semester 5">Semester 5</option>
+                            <option value="Semester 6">Semester 6</option>
+                            <option value="Semester 7">Semester 7</option>
+                            <option value="Semester 8">Semester 8</option>
+                        </select>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label text-muted fw-semibold small text-uppercase">Week</label>
+                        <input type="number" class="form-control bg-light border-0 shadow-none py-2" name="week_number"
+                            min="1" max="25" placeholder="e.g. 7" required>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label text-muted fw-semibold small text-uppercase"
+                        style="letter-spacing: 0.5px;">Select Official Document</label>
+                    <input class="form-control bg-light border-0 shadow-none py-2" type="file" id="pdf_file"
+                        name="pdf_file" accept=".pdf" required>
+                    <div class="form-text mt-2 small text-muted">Intelligent extraction active. ClgOS will isolate
+                        dynamic subjects and global percentages automatically.</div>
+                </div>
+
+                <div class="d-grid mt-3">
+                    <button type="submit"
+                        class="btn btn-primary py-2 fw-medium rounded-pill shadow-sm transition-colors"
+                        style="background-color: var(--primary-blue);" id="uploadBtn">
+                        <span class="normal-state"><i class="bi bi-cloud-upload me-2"></i> Start Extraction
+                            Process</span>
+                        <span class="loading-state d-none">
+                            <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                            Extracting...
+                        </span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- History Card -->
+    <div class="col-lg-7 mb-4">
+        <div class="card feature-card border-0 p-4 shadow-sm h-100">
+            <h5 class="fw-bold mb-3">Recent Attendance Imports</h5>
+            {%if history%}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="text-muted small">
+                        <tr>
+                            <th>Upload Date</th>
+                            <th>Target Scope</th>
+                            <th class="text-center">Records</th>
+                        </tr>
+                    </thead>
+                    <tbody class="small fw-medium" style="color: var(--dark-bg);">
+                        {%for item in history%}
+                        <tr>
+                            <td>{{item.uploaded_at|date:"M d, Y H:i"}}</td>
+                            <td>
+                                <i class="bi bi-calendar-range text-primary me-1"></i> Week {{item.week_number}}
+                                ({{item.semester}})<br>
+                                <span class="text-muted" style="font-size: 0.75rem;">{{item.academic_year}}</span>
+                            </td>
+                            <td class="text-center">
+                                <span class="badge bg-success rounded-pill shadow-sm px-2 py-1">{{item.count}}</span>
+                            </td>
+                        </tr>
+                        {%endfor%}
+                    </tbody>
+                </table>
+            </div>
+            {%else%}
+            <div class="text-center py-5">
+                <i class="bi bi-clock-history mb-3" style="font-size: 3rem; color: #E2E8F0;"></i>
+                <p class="mt-2 text-muted fw-medium fs-5">No import records found.</p>
+                <p class="text-muted small">Extracted metrics and history will map here.</p>
+            </div>
+            {%endif%}
+        </div>
+    </div>
+</div>
+
+<script src="{% static 'js/upload_engine.js' %}"></script>
+{%endblock%}

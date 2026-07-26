@@ -1,0 +1,32 @@
+﻿=================================================
+STEP 1: DATABASE RECORDS
+=================================================
+ID: 2 | Div: SY-1 | X:45.0% Y:8.3% | Proxy Date: None | Weekday: 0 | Subj: TOC | Fac: SSD | Room: 408-A | Time: 11:30:00 - 12:30:00 | CreatedAt: 2026-07-20 09:24:11.109018+00:00
+ID: 3 | Div: SY-1 | X:65.0% Y:8.3% | Proxy Date: None | Weekday: 0 | Subj: FSD-II | Fac: mgv | Room: 406-2 | Time: 08:45:00 - 21:45:00 | CreatedAt: 2026-07-20 18:40:57.900720+00:00
+ID: 4 | Div: SY-1 | X:85.0% Y:8.3% | Proxy Date: 2026-07-24 | Weekday: 0 | Subj: FSD-II | Fac: GHT | Room: 406-3 | Time: 09:45:00 - 10:45:00 | CreatedAt: 2026-07-20 18:49:26.531958+00:00
+
+=================================================
+STEP 2: STUDENT TIMETABLE VIEW SIMULATION
+=================================================
+Today's actual date: 2026-07-21
+Today's weekday: 2 (1:Mon, 7:Sun)
+Current student division: SY-1
+Current student lecture group: N/A
+Current queryset SQL: SELECT "academics_timetableoverlay"."id", "academics_timetableoverlay"."timetable_id", "academics_timetableoverlay"."x_percent", "academics_timetableoverlay"."y_percent", "academics_timetableoverlay"."width_percent", "academics_timetableoverlay"."height_percent", "academics_timetableoverlay"."new_subject", "academics_timetableoverlay"."new_faculty", "academics_timetableoverlay"."new_room", "academics_timetableoverlay"."day_of_week", "academics_timetableoverlay"."proxy_date", "academics_timetableoverlay"."start_time", "academics_timetableoverlay"."end_time", "academics_timetableoverlay"."original_subject", "academics_timetableoverlay"."original_faculty", "academics_timetableoverlay"."original_room", "academics_timetableoverlay"."original_day_of_week", "academics_timetableoverlay"."original_start_time", "academics_timetableoverlay"."original_end_time", "academics_timetableoverlay"."created_at", "academics_timetableoverlay"."created_by_id" FROM "academics_timetableoverlay" WHERE ("academics_timetableoverlay"."timetable_id" = 6 AND "academics_timetableoverlay"."proxy_date" = 2026-07-21)
+
+=================================================
+STEP 3 & 4 & 5: RESULTS & WHY
+=================================================
+len(queryset): 0
+
+--- DETAILED MISMATCH LOGS ---
+Filter MISS: Overlay 2 has Proxy Date 'None' != Today '2026-07-21'.
+Filter MISS: Overlay 3 has Proxy Date 'None' != Today '2026-07-21'.
+Filter MISS: Overlay 4 has Proxy Date '2026-07-24' != Today '2026-07-21'.
+
+=================================================
+TEMPLATE CONTEXT (SIMULATED)
+=================================================
+active_timetable: Timetable - SY-1 (Division A)
+todays_changes: <QuerySet []>
+overlays: <QuerySet []>

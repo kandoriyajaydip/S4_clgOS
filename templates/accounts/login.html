@@ -1,0 +1,79 @@
+{%extends 'base_auth.html'%}
+{%load static%}
+
+{%block title%}Login - ClgOS{%endblock%}
+
+{%block content%}
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5 col-xl-4">
+        <div class="card feature-card border-0 p-4 shadow-sm mb-4">
+            <div class="text-center mb-4 mt-2">
+                <i class="bi bi-layers-fill fs-1" style="color: var(--primary-blue);"></i>
+                <h3 class="fw-bold mt-2" style="color: var(--dark-bg);">Welcome Back</h3>
+                <p class="text-muted small">Sign in to your ClgOS account</p>
+            </div>
+
+            <form id="login-form" method="POST" action="{%url 'login'%}">
+                {%csrf_token%}
+                <!-- Role Selection -->
+                <div class="mb-4">
+                    <label class="form-label fw-semibold text-secondary small text-uppercase"
+                        style="letter-spacing: 0.5px;">Select Role</label>
+                    <div class="btn-group w-100" role="group">
+                        <input type="radio" class="btn-check" name="role" id="role-student" value="student" checked>
+                        <label class="btn btn-outline-primary" for="role-student">Student</label>
+
+                        <input type="radio" class="btn-check" name="role" id="role-visitor" value="visitor">
+                        <label class="btn btn-outline-primary" for="role-visitor">Visitor</label>
+
+                        <input type="radio" class="btn-check" name="role" id="role-admin" value="admin">
+                        <label class="btn btn-outline-primary" for="role-admin">Admin</label>
+                    </div>
+                </div>
+
+                <!-- Fields -->
+                <div id="dynamic-fields">
+                    <!-- Default: Student -->
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-medium" style="color: var(--dark-bg);">Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0 text-muted"><i
+                                class="bi bi-lock"></i></span>
+                        <input type="password" name="password" class="form-control bg-light border-start-0"
+                            placeholder="••••••••" required>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-4 mt-2">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="rememberMe" name="remember_me">
+                        <label class="form-check-label text-muted small" for="rememberMe">Remember Me</label>
+                    </div>
+                    <a href="{%url 'forgot_password'%}" class="small text-decoration-none fw-semibold transition-colors"
+                        style="color: var(--primary-blue);">Forgot Password?</a>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 py-2 fw-medium rounded-pill mb-3"
+                    style="background-color: var(--primary-blue);">Sign In</button>
+            </form>
+
+            <div class="text-center mt-2">
+                <span class="text-muted small">Don't have an account? <a href="{%url 'signup'%}"
+                        class="text-decoration-none fw-bold transition-colors" style="color: var(--primary-blue);">Sign
+                        Up</a></span>
+            </div>
+
+            <div class="text-center mt-4">
+                <a href="{%url 'home'%}" class="text-muted text-decoration-none small transition-colors"><i
+                        class="bi bi-arrow-left me-1"></i> Back to Home</a>
+            </div>
+        </div>
+    </div>
+</div>
+{%endblock%}
+
+{%block scripts%}
+<script src="{% static 'js/auth.js' %}"></script>
+{%endblock%}

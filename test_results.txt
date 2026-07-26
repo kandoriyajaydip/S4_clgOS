@@ -1,0 +1,41 @@
+NO DUPLICATES FOUND. Total students parsed: 175
+Example student:
+{
+  "enrollment": "24002170110144",
+  "overall_attended": 237,
+  "overall_lectures": 279,
+  "overall_percentage": 84.95,
+  "mentor": "PHA",
+  "subjects": [
+    {
+      "subject_name": "DM",
+      "attended": 45,
+      "total": 54,
+      "percentage": 83.33
+    },
+    {
+      "subject_name": "PYTHON-2",
+      "attended": 55,
+      "total": 67,
+      "percentage": 82.09
+    },
+    {
+      "subject_name": "TOC",
+      "attended": 43,
+      "total": 48,
+      "percentage": 89.58
+    },
+    {
+      "subject_name": "COA",
+      "attended": 36,
+      "total": 43,
+      "percentage": 83.72
+    },
+    {
+      "subject_name": "FSD-2",
+      "attended": 58,
+      "total": 67,
+      "percentage": 86.57
+    }
+  ]
+}

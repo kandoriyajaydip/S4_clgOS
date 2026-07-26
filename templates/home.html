@@ -1,0 +1,292 @@
+{%extends 'base.html'%}
+{%load static%}
+
+{%block content%}
+<style>
+    /* Student Command Center Styles */
+    .cmd-header {
+        margin-bottom: 2rem;
+    }
+
+    .cmd-greeting {
+        font-size: 1.1rem;
+        color: var(--text-muted, #6c757d);
+        font-weight: 500;
+        margin-bottom: 0.25rem;
+    }
+
+    .cmd-name {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--dark-bg, #1f2937);
+        margin-bottom: 0.25rem;
+        letter-spacing: -0.5px;
+    }
+
+    .cmd-meta {
+        font-size: 0.95rem;
+        color: var(--text-muted, #6c757d);
+        font-weight: 500;
+    }
+
+    /* Cards */
+    .dashboard-card {
+        background: #ffffff;
+        border-radius: 16px;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+        padding: 1.5rem;
+        height: 100%;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .dashboard-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.03);
+    }
+
+    .card-title-muted {
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #9ca3af;
+        margin-bottom: 1rem;
+        font-weight: 600;
+    }
+
+    .card-value {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--dark-bg, #1f2937);
+        margin-bottom: 0.5rem;
+    }
+
+    .card-empty-state {
+        color: #9ca3af;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+    /* Notification Center */
+    .notif-item {
+        padding: 1rem 0;
+        border-bottom: 1px solid #f3f4f6;
+    }
+
+    .notif-item:last-child {
+        border-bottom: none;
+    }
+
+    .notif-category {
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 0.25rem 0.5rem;
+        border-radius: 4px;
+        margin-bottom: 0.5rem;
+        display: inline-block;
+    }
+
+    .notif-cat-attendance {
+        background: #fef2f2;
+        color: #dc2626;
+    }
+
+    .notif-cat-study {
+        background: #ecfdf5;
+        color: #059669;
+    }
+
+    .notif-cat-academic {
+        background: #eff6ff;
+        color: #2563eb;
+    }
+
+    .notif-cat-marks {
+        background: #fdf4ff;
+        color: #c026d3;
+    }
+
+    .notif-cat-events {
+        background: #fffbeb;
+        color: #d97706;
+    }
+
+    .notif-cat-other {
+        background: #f3f4f6;
+        color: #4b5563;
+    }
+
+    .notif-title {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: #1f2937;
+        margin-bottom: 0.25rem;
+    }
+
+    .notif-time {
+        font-size: 0.8rem;
+        color: #9ca3af;
+    }
+
+    .notif-action {
+        font-size: 0.85rem;
+        font-weight: 500;
+        color: var(--primary-blue, #2563eb);
+        text-decoration: none;
+        margin-top: 0.5rem;
+        display: inline-block;
+    }
+
+    /* Section Headers */
+    .section-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #1f2937;
+        margin-bottom: 1rem;
+    }
+</style>
+
+<div class="container-fluid py-2">
+
+    <!-- SECTION 1: STUDENT HEADER -->
+    <div class="cmd-header">
+        <div class="cmd-greeting">{{greeting}},</div>
+        {%if student%}
+        <div class="cmd-name">{{student.student_name}}</div>
+        <div class="cmd-meta">
+            <span></span>{%if student.branch%}{{student.branch}}{%else%}Department Not Set{%endif%}</span>
+            &bull;
+            <span>{%if student.sy%}{{student.sy}}{%else%}Semester Not Set{%endif%}</span>
+            &bull;
+            <span>{%if student.division%}{{student.division}}{%else%}Division Not Set{%endif%}</span>
+            &bull;
+            <span>Roll {%if student.roll_number%}{{student.roll_number}}{%else%}Not Set{%endif%}</span>
+        </div>
+        {%else%}
+        <!-- Fallback for Admin/Guest -->
+        <div class="cmd-name">
+            {%if request.user.first_name%}
+            {{request.user.first_name}} {{request.user.last_name}}
+            {%else%}
+            {{request.user.username}}
+            {%endif%}
+        </div>
+        <div class="cmd-meta">Administrator / Faculty Account</div>
+        {%endif%}
+    </div>
+
+    <!-- SECTION 2: QUICK OVERVIEW CARDS -->
+    <div class="row g-4 mb-5">
+        <!-- CARD 1: Attendance -->
+        <div class="col-md-6 col-lg-3">
+            <div class="dashboard-card">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div class="card-title-muted mb-0">Overall Attendance</div>
+                    <i class="bi bi-person-check text-muted fs-5"></i>
+                </div>
+                {%if has_analytics%}
+                <div
+                    class="card-value fs-2 fw-bold {%if overall_percentage >= 75%}text-success{%else%}text-danger{%endif%}">
+                    {{overall_percentage}}%</div>
+                <div class="card-empty-state mt-2 bg-transparent text-muted p-0 border-0" style="font-size: 0.8rem;">
+                    Snapshot Synchronized</div>
+                {%else%}
+                <div class="card-value text-muted">--</div>
+                <div class="card-empty-state">Analytics not published yet.</div>
+                {%endif%}
+            </div>
+        </div>
+        <!-- CARD 2: Schedule -->
+        <div class="col-md-6 col-lg-3">
+            <div class="dashboard-card">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div class="card-title-muted mb-0">Today's Schedule</div>
+                    <i class="bi bi-calendar3 text-muted fs-5"></i>
+                </div>
+                <!-- Future integration with Timetable module -->
+                <div class="card-empty-state mt-2">No timetable published.</div>
+            </div>
+        </div>
+        <!-- CARD 3: Notifications -->
+        <div class="col-md-6 col-lg-3">
+            <div class="dashboard-card">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div class="card-title-muted mb-0">Notifications</div>
+                    <i class="bi bi-bell text-muted fs-5"></i>
+                </div>
+                {% if notifications %}
+                <div class="card-value fs-2 fw-bold text-dark">{{notifications|length}}</div>
+                <div class="card-empty-state mt-2 bg-transparent text-muted p-0 border-0" style="font-size: 0.8rem;">New
+                    Alerts</div>
+                {% else %}
+                <div class="card-empty-state mt-2">No notifications.</div>
+                {% endif %}
+            </div>
+        </div>
+        <!-- CARD 4: Events -->
+        <div class="col-md-6 col-lg-3">
+            <div class="dashboard-card">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div class="card-title-muted mb-0">Upcoming Events</div>
+                    <i class="bi bi-calendar-event text-muted fs-5"></i>
+                </div>
+                <!-- Future integration with Events module -->
+                <div class="card-empty-state mt-2">No upcoming events.</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <!-- SECTION 3: TODAY'S SCHEDULE (Large Timetable Area) -->
+        <div class="col-lg-8">
+            <h4 class="section-title">Today's Schedule</h4>
+            <!-- Connected to Faculty Timetable System later -->
+            <div class="dashboard-card d-flex align-items-center justify-content-center" style="min-height: 300px;">
+                <div class="text-center">
+                    <div class="bg-light rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                        style="width: 64px; height: 64px;">
+                        <i class="bi bi-calendar-x fs-3 text-muted"></i>
+                    </div>
+                    <h5 class="fw-medium text-dark">No classes today</h5>
+                    <p class="text-muted">No timetable has been published.</p>
+                </div>
+            </div>
+
+            <!-- SECTION 5: UPCOMING EVENTS (Placeholder for Event Module) -->
+            <h4 class="section-title mt-5">Upcoming Events</h4>
+            <div class="dashboard-card d-flex align-items-center justify-content-center" style="min-height: 150px;">
+                <div class="text-center">
+                    <p class="text-muted mb-0">No upcoming events.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 4: NOTIFICATION CENTER -->
+        <div class="col-lg-4">
+            <h4 class="section-title">Notification Center</h4>
+            <!-- Connected to centralized Notification System later -->
+            <div class="dashboard-card" style="padding: 1rem 1.5rem;">
+                {% if notifications %}
+                {% for notif in notifications %}
+                <div class="notif-item {% if forloop.last %}border-bottom-0 pb-0{% endif %}">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <span class="notif-category {{notif.category_class}}">{{notif.category_name}}</span>
+                            <div class="notif-title">{{notif.title}}</div>
+                            <a href="{% url 'attendance_student' %}" class="notif-action">{{notif.link_text}} &rarr;</a>
+                        </div>
+                        <span class="notif-time">{{notif.time}}</span>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="py-3 text-center text-muted">
+                    No notifications.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{%endblock%}

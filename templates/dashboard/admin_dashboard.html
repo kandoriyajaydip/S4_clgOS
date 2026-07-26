@@ -1,0 +1,340 @@
+{%extends 'base.html'%}
+{%load static%}
+
+{%block content%}
+<style>
+    .erp-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        border: 1px solid rgba(0, 0, 0, 0.04);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        height: 100%;
+        overflow: hidden;
+    }
+
+    .erp-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
+    }
+
+    .timeline-item {
+        position: relative;
+        padding-left: 1.5rem;
+        margin-bottom: 1.5rem;
+        border-left: 2px solid #e2e8f0;
+    }
+
+    .timeline-item::before {
+        content: '';
+        position: absolute;
+        left: -6px;
+        top: 4px;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background-color: var(--primary-blue, #2563eb);
+    }
+
+    .quick-action-btn {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 1rem;
+        text-align: left;
+        color: #1e293b;
+        font-weight: 500;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+    }
+
+    .quick-action-btn:hover {
+        background: #eff6ff;
+        border-color: #bfdbfe;
+        color: #1d4ed8;
+    }
+
+    .status-indicator {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 6px;
+    }
+
+    .status-ok {
+        background-color: #22c55e;
+    }
+
+    .status-warn {
+        background-color: #eab308;
+    }
+
+    .status-error {
+        background-color: #ef4444;
+    }
+</style>
+
+<div class="container-fluid px-0 animate__animated animate__fadeIn">
+    <!-- Greeting -->
+    <div class="row align-items-center mb-4 mt-2">
+        <div class="col-12">
+            <h3 class="fw-bold text-dark mb-1">
+                {{greeting}},
+                {%if request.user.first_name%}
+                {{request.user.first_name}}
+                {%else%}
+                Administrator
+                {%endif%}
+            </h3>
+            <p class="text-muted">Welcome to the ClgOS Central Dashboard.</p>
+        </div>
+    </div>
+
+    <!-- Overview Cards -->
+    <div class="row gx-3 mb-4">
+        <!-- Students -->
+        <div class="col-md-4 col-lg-2 mb-3 mb-lg-0">
+            <div class="erp-card p-3">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div
+                        style="width: 40px; height: 40px; background: #eff6ff; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #3b82f6;">
+                        <i class="bi bi-people-fill fs-5"></i>
+                    </div>
+                </div>
+                <div class="mt-2 fw-bold text-uppercase" style="font-size: 0.85rem; letter-spacing: 0.5px;">
+                    <div class="mb-1 text-secondary">Total Student : <span
+                            class="text-dark fs-6">{{student_count}}</span></div>
+                    <div class="text-secondary">Login Student : <span
+                            class="text-dark fs-6">{{login_student_count}}</span></div>
+                </div>
+            </div>
+        </div>
+        <!-- Faculty -->
+        <div class="col-md-4 col-lg-2 mb-3 mb-lg-0">
+            <div class="erp-card p-3">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div
+                        style="width: 40px; height: 40px; background: #f0fdf4; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #22c55e;">
+                        <i class="bi bi-person-badge-fill fs-5"></i>
+                    </div>
+                </div>
+                <h3 class="fw-bold mb-1">{{faculty_count}}</h3>
+                <small class="text-muted fw-bold text-uppercase" style="font-size: 0.7rem;">Faculty</small>
+            </div>
+        </div>
+        <!-- Visitors -->
+        <div class="col-md-4 col-lg-2 mb-3 mb-lg-0">
+            <div class="erp-card p-3">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div
+                        style="width: 40px; height: 40px; background: #fefce8; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #eab308;">
+                        <i class="bi bi-person-lines-fill fs-5"></i>
+                    </div>
+                </div>
+                <h3 class="fw-bold mb-1">{{visitor_count}}</h3>
+                <small class="text-muted fw-bold text-uppercase" style="font-size: 0.7rem;">Visitors</small>
+            </div>
+        </div>
+        <!-- Calendar Status -->
+        <div class="col-md-4 col-lg-2 mb-3 mb-lg-0">
+            <div class="erp-card p-3">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div
+                        style="width: 40px; height: 40px; background: #f3f4f6; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #4b5563;">
+                        <i class="bi bi-calendar-event fs-5"></i>
+                    </div>
+                </div>
+                {%if calendar_status == 'Active'%}
+                <h5 class="fw-bold mb-1 mt-2 text-success">Active</h5>
+                {%else%}
+                <h5 class="fw-bold mb-1 mt-2 text-danger">Not Uploaded</h5>
+                {%endif%}
+                <small class="text-muted fw-bold text-uppercase" style="font-size: 0.7rem;">Calendar Status</small>
+            </div>
+        </div>
+        <!-- Notices -->
+        <div class="col-md-4 col-lg-2 mb-3 mb-lg-0">
+            <div class="erp-card p-3">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div
+                        style="width: 40px; height: 40px; background: #fef2f2; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #ef4444;">
+                        <i class="bi bi-broadcast fs-5"></i>
+                    </div>
+                </div>
+                <h5 class="fw-bold mb-1 mt-2">0 Active</h5>
+                <small class="text-muted fw-bold text-uppercase" style="font-size: 0.7rem;">Notices</small>
+            </div>
+        </div>
+        <!-- Events -->
+        <div class="col-md-4 col-lg-2 mb-3 mb-lg-0">
+            <div class="erp-card p-3">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div
+                        style="width: 40px; height: 40px; background: #faf5ff; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #a855f7;">
+                        <i class="bi bi-award-fill fs-5"></i>
+                    </div>
+                </div>
+                <h5 class="fw-bold mb-1 mt-2">{{proxy_lectures_count}} Updated</h5>
+                <small class="text-muted fw-bold text-uppercase" style="font-size: 0.7rem;">Proxy Lectures</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="row gx-4">
+        <!-- Main Column -->
+        <div class="col-lg-8 mb-4">
+            <!-- Quick Actions -->
+            <div class="erp-card p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="fw-bold mb-0">Management Shortcuts</h5>
+                    <button class="btn btn-sm btn-light border">Configure</button>
+                </div>
+                <div class="row gx-3 gy-3">
+                    <div class="col-md-4">
+                        <a href="{%url 'calendar_management'%}" class="text-decoration-none d-block">
+                            <div class="quick-action-btn shadow-sm">
+                                <i class="bi bi-cloud-arrow-up text-primary me-2 fs-5"></i>
+                                <span>Upload Academic<br>Calendar</span>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="{%url 'os_placeholder' 'notices'%}" class="text-decoration-none d-block">
+                            <div class="quick-action-btn shadow-sm">
+                                <i class="bi bi-megaphone text-danger me-2 fs-5"></i>
+                                <span>Manage Global<br>Notices</span>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="{%url 'os_placeholder' 'events'%}" class="text-decoration-none d-block">
+                            <div class="quick-action-btn shadow-sm">
+                                <i class="bi bi-calendar2-week text-success me-2 fs-5"></i>
+                                <span>Schedule<br>Campus Events</span>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="{%url 'timetable_management'%}" class="text-decoration-none d-block">
+                            <div class="quick-action-btn shadow-sm">
+                                <i class="bi bi-clock-history text-warning me-2 fs-5"></i>
+                                <span>Configure Class<br>Timetables</span>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="{%url 'os_placeholder' 'study_hub'%}" class="text-decoration-none d-block">
+                            <div class="quick-action-btn shadow-sm">
+                                <i class="bi bi-journals text-info me-2 fs-5"></i>
+                                <span>Moderate<br>Study Hub</span>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="{%url 'os_placeholder' 'projects'%}" class="text-decoration-none d-block">
+                            <div class="quick-action-btn shadow-sm">
+                                <i class="bi bi-kanban text-secondary me-2 fs-5"></i>
+                                <span>Review Open<br>Projects</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity Timeline -->
+            <div class="erp-card p-4">
+                <h5 class="fw-bold mb-4">Recent Activity</h5>
+                <div class="timeline-container px-2">
+                    <div class="timeline-item">
+                        <div class="d-flex justify-content-between">
+                            <h6 class="mb-1 text-dark fw-medium">Calendar uploaded</h6>
+                            <small class="text-muted fw-bold">Today</small>
+                        </div>
+                        <p class="text-muted small mb-0">System recognized newly compiled academic calendar from admin
+                            origin.</p>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="d-flex justify-content-between">
+                            <h6 class="mb-1 text-dark fw-medium">New Notice published</h6>
+                            <small class="text-muted fw-bold">Yesterday</small>
+                        </div>
+                        <p class="text-muted small mb-0">Global alert pushed regarding T2 Examination regulations.</p>
+                    </div>
+                    <div class="timeline-item border-0 mb-0">
+                        <div class="d-flex justify-content-between">
+                            <h6 class="mb-1 text-dark fw-medium">Timetable updated</h6>
+                            <small class="text-muted fw-bold">2 days ago</small>
+                        </div>
+                        <p class="text-muted small mb-0">HOD shifted Friday afternoon operating systems practical.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Column -->
+        <div class="col-lg-4 mb-4">
+            <div class="erp-card p-4">
+                <h5 class="fw-bold mb-4">System Status</h5>
+
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-3">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-light rounded p-2 me-3"><i class="bi bi-shield-lock-fill text-muted"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-0 fw-bold fs-6">Authentication</h6>
+                                <small class="text-muted">Identity Gateway</small>
+                            </div>
+                        </div>
+                        <span class="badge bg-light text-dark border shadow-sm"><span
+                                class="status-indicator status-ok"></span>Operational</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-3">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-light rounded p-2 me-3"><i class="bi bi-database-fill-gear text-muted"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-0 fw-bold fs-6">Database</h6>
+                                <small class="text-muted">SQLite Core</small>
+                            </div>
+                        </div>
+                        <span class="badge bg-light text-dark border shadow-sm"><span
+                                class="status-indicator status-ok"></span>Connected</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-3">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-light rounded p-2 me-3"><i class="bi bi-envelope-check-fill text-muted"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-0 fw-bold fs-6">Email Service</h6>
+                                <small class="text-muted">SMTP Node</small>
+                            </div>
+                        </div>
+                        <span class="badge bg-light text-dark border shadow-sm"><span
+                                class="status-indicator status-ok"></span>Operational</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-3 border-0">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-light rounded p-2 me-3"><i class="bi bi-calendar2-check-fill text-muted"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-0 fw-bold fs-6">Academic Calendar</h6>
+                                <small class="text-muted">Management Store</small>
+                            </div>
+                        </div>
+                        {%if calendar_status == 'Active'%}
+                        <span class="badge bg-light text-dark border shadow-sm"><span
+                                class="status-indicator status-ok"></span>Active</span>
+                        {%else%}
+                        <span class="badge bg-light text-dark border shadow-sm"><span
+                                class="status-indicator status-error"></span>Not Uploaded</span>
+                        {%endif%}
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{%endblock%}

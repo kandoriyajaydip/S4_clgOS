@@ -1,0 +1,10 @@
+# Core
+Django>=5.0
+
+# Future ML and Data Processing
+# pandas
+# numpy
+# scikit-learn
+pdfplumber
+
+python-dotenv>=1.0.1

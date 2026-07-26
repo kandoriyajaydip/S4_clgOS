@@ -1,0 +1,31 @@
+{%extends 'base.html'%}
+{%load static%}
+
+{%block content%}
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="fw-bold">
+    {{greeting}},
+    {%if student%}
+        {{student.student_name}}
+    {%else%}
+        Student
+    {%endif%}
+</h2>
+            <p class="text-muted">Welcome to your Student Command Center.</p>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <h5 class="fw-bold text-primary mb-3">Upcoming Modules</h5>
+                    <p class="text-muted">The student modules are being finalized for deployment. Please check your
+                        assigned courses and timetables later.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{%endblock%}

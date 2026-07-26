@@ -1,0 +1,22 @@
+{%extends 'base.html'%}
+{%load static%}
+
+{%block content%}
+<div class="row align-items-center mb-4 mt-3 animate__animated animate__fadeIn">
+    <div class="col-8">
+        <h3 class="fw-bold text-dark mb-1">{{greeting}}, {{request.user.username|title}}</h3>
+        <p class="text-muted">Welcome to the ClgOS Open Campus Experience.</p>
+    </div>
+</div>
+
+<div class="row gx-4 animate__animated animate__slideInUp">
+    <div class="col-md-8">
+        <div class="card border-0 rounded-4 shadow-sm p-4">
+            <h5 class="fw-bold mb-3"><i class="bi bi-compass text-primary me-2"></i> Visitor Hub</h5>
+            <p class="text-muted">As a visitor, you have read-only access to select campus endpoints such as the
+                <strong>Academic Calendar</strong> on your left navigational ribbon. All student-tier data structures
+                strictly require authenticated student credentials.</p>
+        </div>
+    </div>
+</div>
+{%endblock%}

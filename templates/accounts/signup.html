@@ -1,0 +1,74 @@
+{%extends 'base_auth.html'%}
+{%load static%}
+
+{%block title%}Sign Up - ClgOS{%endblock%}
+
+{%block content%}
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5 col-xl-4">
+        <div class="card feature-card border-0 p-4 shadow-sm mb-4">
+            <div class="text-center mb-4 mt-2">
+                <i class="bi bi-person-plus-fill fs-1" style="color: var(--primary-blue);"></i>
+                <h3 class="fw-bold mt-2" style="color: var(--dark-bg);">Create an Account</h3>
+                <p class="text-muted small">Join the ClgOS platform</p>
+            </div>
+
+            <form id="signup-form" method="POST" action="{%url 'signup'%}">
+                {%csrf_token%}
+                <!-- Role Selection -->
+                <div class="mb-4 text-center">
+                    <div class="btn-group w-75" role="group">
+                        <input type="radio" class="btn-check" name="role" id="role-student" value="student" checked>
+                        <label class="btn btn-outline-primary fw-medium" for="role-student">Student</label>
+
+                        <input type="radio" class="btn-check" name="role" id="role-visitor" value="visitor">
+                        <label class="btn btn-outline-primary fw-medium" for="role-visitor">Visitor</label>
+                    </div>
+                </div>
+
+                <div id="dynamic-signup-fields">
+                    <!-- Default fields placeholder -->
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-medium" style="color: var(--dark-bg);">Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0 text-muted"><i
+                                class="bi bi-shield-lock"></i></span>
+                        <input type="password" name="password" class="form-control bg-light border-start-0"
+                            placeholder="••••••••" required>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-medium" style="color: var(--dark-bg);">Confirm Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0 text-muted"><i
+                                class="bi bi-shield-check"></i></span>
+                        <input type="password" name="confirm_password" class="form-control bg-light border-start-0"
+                            placeholder="••••••••" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 py-2 fw-medium rounded-pill mb-3 shadow-sm"
+                    style="background-color: var(--primary-blue);">Create Account</button>
+            </form>
+
+            <div class="text-center mt-2">
+                <span class="text-muted small">Already have an account? <a href="{%url 'login'%}"
+                        class="text-decoration-none fw-bold transition-colors" style="color: var(--primary-blue);">Sign
+                        In</a></span>
+            </div>
+
+            <div class="text-center mt-4">
+                <a href="{%url 'home'%}" class="text-muted text-decoration-none small transition-colors"><i
+                        class="bi bi-arrow-left me-1"></i> Back to Home</a>
+            </div>
+        </div>
+    </div>
+</div>
+{%endblock%}
+
+{%block scripts%}
+<script src="{% static 'js/auth.js' %}"></script>
+{%endblock%}

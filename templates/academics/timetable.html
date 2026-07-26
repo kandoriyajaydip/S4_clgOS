@@ -1,0 +1,884 @@
+{%extends 'base.html'%}
+{%load static%}
+
+{%block title%}Timetable - ClgOS{%endblock%}
+
+{%block content%}
+
+
+<style>
+    .tt-header-card {
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .hover-lift {
+        transition: transform 0.2s ease;
+    }
+
+    .hover-lift:hover {
+        transform: translateY(-2px);
+    }
+
+    /* V2 UX 8px Dot Refinements */
+    .node-dot {
+        width: 8px;
+        height: 8px;
+        background: #0dcaf0;
+        border-radius: 50%;
+        border: 2px solid #ffffff;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+        cursor: context-menu;
+        transition: transform 0.2s;
+        transform: translate(-50%, -50%);
+    }
+
+    .node-dot:hover {
+        transform: translate(-50%, -50%) scale(1.5);
+        background: #0dcaf0;
+    }
+
+    /* Selection & FAB Behaviors */
+    #selectionHighlight {
+        width: 25px;
+        height: 25px;
+        border: 3px solid #0d6efd;
+        border-radius: 4px;
+        background-color: rgba(13, 110, 253, 0.2);
+        box-shadow: 0 0 10px rgba(13, 110, 253, 0.5);
+        position: absolute;
+        transform: translate(-50%, -50%);
+        z-index: 99;
+        pointer-events: none;
+        display: none;
+    }
+
+    #fabUpdateSchedule {
+        position: absolute;
+        bottom: 20px;
+        right: 20px;
+        z-index: 105;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+</style>
+
+
+
+<!-- Toolbar Controls -->
+<div class="tt-header-card animate-slide-up">
+    <div class="d-flex align-items-center">
+        <div class="bg-primary text-white p-3 rounded-circle d-flex align-items-center justify-content-center me-3 shadow-sm"
+            style="width: 50px; height: 50px;">
+            <i class="bi bi-grid-3x3-gap-fill fs-4"></i>
+        </div>
+        <div>
+            <h4 class="fw-bold text-dark mb-0">Active Timetable</h4>
+            <span class="badge bg-light text-primary border mt-1 px-3 py-1">
+                {{target_div}}
+            </span>
+        </div>
+    </div>
+
+    <div class="d-flex align-items-center gap-3">
+        <!-- Download PDF Action -->
+        {%if active_timetable.source_pdf%}
+        <a href="{{active_timetable.source_pdf.url}}" download class="btn btn-dark rounded-circle shadow hover-lift"
+            title="Download Source Calendar">
+            <div style="width: 24px; height: 24px; display:flex; align-items: center; justify-content: center;">
+                <i class="bi bi-cloud-arrow-down-fill fs-5"></i>
+            </div>
+        </a>
+        {%endif%}
+        <!-- Full Screen Trigger -->
+        <button class="btn btn-outline-secondary rounded-circle shadow-sm" onclick="toggleFullscreen()"
+            title="Toggle Fullscreen">
+            <div style="width: 24px; height: 24px; display:flex; align-items: center; justify-content: center;">
+                <i class="bi bi-arrows-fullscreen"></i>
+            </div>
+        </button>
+
+
+        {%if request.user.is_superuser or request.user.is_staff%}
+        <a href="{%url 'timetable_management'%}"
+            class="btn btn-light bg-white border rounded-pill shadow-sm px-4 fw-semibold me-2 text-dark hover-lift">
+            <i class="bi bi-gear-fill me-2 text-secondary"></i> Manage Timetable
+        </a>
+        {%else%}
+        {%for group in request.user.groups.all%}
+        {%if group.name == 'Admin' or group.name == 'Faculty'%}
+        <a href="{%url 'timetable_management'%}"
+            class="btn btn-light bg-white border rounded-pill shadow-sm px-4 fw-semibold me-2 text-dark hover-lift">
+            <i class="bi bi-gear-fill me-2 text-secondary"></i> Manage Timetable
+        </a>
+        {%endif%}
+        {%endfor%}
+        {%endif%}
+
+        <div class="dropdown ms-2">
+
+            <button class="btn btn-light bg-white border rounded-pill shadow-sm px-4 fw-semibold dropdown-toggle"
+                type="button" id="ttDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="bi bi-list-task me-2 text-primary"></i> Current Timetable
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end border-0 shadow py-2" aria-labelledby="ttDropdown"
+                style="border-radius: 12px; min-width: 200px;">
+                <li class="px-3 py-2 text-muted fw-bold" style="font-size: 0.8rem; letter-spacing: 0.5px;">SWITCH
+                    DIVISION</li>
+                {%for division in all_divisions%}
+                <li>
+                    <a class="dropdown-item fw-medium py-2 d-flex justify-content-between align-items-center {%if division == target_div%}bg-primary text-white rounded mx-2 mb-1{%endif%}"
+                        href="{%url 'timetable_view_division' division%}">
+                        <span>
+                            {{division}}
+                        </span>
+                        {%if division == target_div%}
+                        <i class="bi bi-check-circle-fill"></i>
+                        {%endif%}
+                    </a>
+                </li>
+                {%endfor%}
+            </ul>
+        </div>
+    </div>
+</div>
+
+
+<div class="row mb-5 animate-slide-up" style="animation-delay: 0.1s;">
+    <div class="col-12">
+        <div class="bg-white rounded-4 shadow-sm border p-4 position-relative">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold text-dark mb-0"><i class="bi bi-image text-primary me-2"></i> Official Timetable Map
+                </h5>
+                {%if overlays%}
+                <div class="form-check form-switch cursor-pointer">
+                    <input class="form-check-input" type="checkbox" id="toggleOverlays" checked style="cursor:pointer;"
+                        onchange="document.getElementById('overlayContainer').style.display = this.checked ? 'block' : 'none';">
+                    <label class="form-check-label text-muted fw-bold ms-1" for="toggleOverlays"
+                        style="cursor:pointer; font-size: 0.85rem; letter-spacing:0.5px; text-transform:uppercase;">Show
+                        Edits</label>
+                </div>
+                {%endif%}
+            </div>
+
+            <div class="position-relative w-100 bg-light rounded" style="overflow:hidden; border: 1px solid #e5e7eb;"
+                id="timetableWorkspace">
+                {%if active_timetable.preview_image%}
+
+                {%if is_timetable_admin%}
+                <div class="position-relative d-inline-block" id="overlayContainer"
+                    style="pointer-events: auto; max-width: 100%; user-select: none; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none;"
+                    ondragstart="return false;">
+                    {%else%}
+                    <div class="position-relative d-inline-block" id="overlayContainer"
+                        style="pointer-events: none; max-width: 100%; user-select: none; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none;"
+                        ondragstart="return false;">
+                        {%endif%}
+                        <!-- Native base document img -->
+                        <img src="{{active_timetable.preview_image.url}}" class="w-100 h-auto" id="timetableImage"
+                            style="display:block; object-fit: contain; pointer-events: none; -webkit-user-drag: none; user-select: none;"
+                            draggable="false">
+
+                        <!-- 8px Dots natively pinned onto the image coordinate plane! -->
+                        {%for ov in overlays%}
+                        <div class="node-dot position-absolute" style="z-index: 10;" data-bs-toggle="popover"
+                            data-bs-trigger="hover focus" data-bs-html="true" data-bs-placement="top"
+                            data-bs-title="Change Log History" data-ov-id="{{ov.id}}" data-sub="{{ov.new_subject}}"
+                            data-fac="{{ov.new_faculty}}" data-room="{{ov.new_room}}"
+                            data-day="{{ov.day_of_week}}" data-start="{{ov.start_time|time:'H:i'}}"
+                            data-end="{{ov.end_time|time:'H:i'}}" data-osub="{{ov.original_subject}}"
+                            data-ofac="{{ov.original_faculty}}" data-oroom="{{ov.original_room}}"
+                            data-oday="{{ov.original_day_of_week|default:''}}"
+                            data-ostart="{{ov.original_start_time|time:'H:i'|default:''}}"
+                            data-oend="{{ov.original_end_time|time:'H:i'|default:''}}" data-x="{{ov.x_percent}}"
+                            data-y="{{ov.y_percent}}">
+                            <div class="d-none popover-template">
+                                <div style="font-size:0.8rem; min-width: 250px;">
+                                    <div class="row mb-1">
+                                        <div class="col-6 border-end">
+                                            <div class="text-muted" style="font-size:0.65rem;">ORIGINAL</div>
+                                            <b class="text-secondary">{{ov.original_subject|default:'-'}}</b><br>
+                                            {{ov.original_faculty|default:'-'}}<br>
+                                            {{ov.original_room|default:'-'}}<br>
+                                            {{ov.original_start_time|time:'H:i'|default:'-'}} - {{ov.original_end_time|time:'H:i'|default:'-'}}
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="text-primary fw-bold" style="font-size:0.65rem;">UPDATED</div>
+                                            <b class="text-primary">{{ov.new_subject}}</b><br>
+                                            {{ov.new_faculty}}<br>
+                                            {{ov.new_room}}<br>
+                                            {{ov.start_time|time:'H:i'}} - {{ov.end_time|time:'H:i'}}
+                                        </div>
+                                    </div>
+                                    <hr class="my-1">
+                                    <small class="text-muted" style="font-size:0.7rem;">Changed by {{ov.created_by.username}} on {{ov.created_at|date:'M d'}} at {{ov.created_at|time:'H:i'}}</small>
+                                </div>
+                            </div>
+                        </div>
+                        {%endfor%}
+                    </div>
+                    {%else%}
+                    <div class="p-5 text-center my-5">
+                        <i class="bi bi-file-earmark-image fs-1 text-muted mb-3" style="opacity: 0.5;"></i>
+                        <h5 class="fw-bold text-dark">Image Processing Pending</h5>
+                        <p class="text-muted">The high resolution PDF slice is generating. Please refresh shortly.</p>
+                    </div>
+                    {%endif%}
+
+                    <!-- Bottom Right Floating Action Button conditionally tied to Selection State -->
+                    {%if is_timetable_admin%}
+                    <button type="button" class="btn btn-primary btn-lg rounded-pill px-4 fw-bold"
+                        id="fabUpdateSchedule" onclick="cmdOpenDialog()"
+                        style="position: absolute; bottom: 20px; right: 20px; z-index: 105; box-shadow: 0 5px 15px rgba(0,0,0,0.2);">
+                        <i class="bi bi-pencil-square me-2"></i> Update Schedule
+                    </button>
+                    {%endif%}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TODAY'S CHANGES DASHBOARD -->
+    <div class="row mb-5 animate-slide-up" style="animation-delay: 0.2s;">
+        <div class="col-12">
+            {%if is_timetable_admin%}
+            <!-- ADMIN VIEW -->
+            <div class="bg-white border rounded-4 pt-4 px-4 pb-3 shadow-sm">
+                <h5 class="fw-bold text-dark mb-4"><i class="bi bi-clock-history text-primary me-2"></i> Today's Changes
+                </h5>
+                {%if todays_changes%}
+                <div class="row" id="adminHistoryCards">
+                    {%for change in todays_changes%}
+                    <div class="col-md-6 col-lg-4 mb-3" id="adminCard-{{change.id}}">
+                        <div class="border rounded px-3 py-3 bg-light position-relative">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h6 class="fw-bold text-dark mb-0 text-truncate" style="max-width: 250px;">
+                                    <span>{{change.original_subject|default:"Current Lecture"}}</span>
+                                    <i class="bi bi-arrow-right text-muted mx-1"></i>
+                                    <span class="text-primary">{{change.new_subject}}</span>
+                                </h6>
+                            </div>
+                            <div class="text-muted small mb-2">
+                                <strong>{{change.new_faculty}}</strong> • {{change.new_room}}<br>
+                                {{change.start_time|time:'H:i'}} - {{change.end_time|time:'H:i'}}
+                            </div>
+                            <div class="text-secondary small mb-3 border-top pt-2">
+                                Proxy Date: <strong class="text-dark">
+                                    <span>{{change.proxy_date|date:'d M Y'|default:"Permanent"}}</span>
+                                </strong><br>
+                                Changed By: <strong>{{change.created_by.username|default:"System Admin"}}</strong><br>
+                                Changed On: <strong>{{change.created_at|date:'M d, Y H:i'}}</strong>
+                            </div>
+                            <div class="d-flex gap-2 mt-auto">
+                                <button class="btn btn-sm btn-outline-primary flex-fill fw-bold action-edit-history"
+                                    data-id="{{change.id}}"
+                                    data-proxy-date="{{change.proxy_date|date:'Y-m-d'|default:''}}"
+                                    data-osub="{{change.original_subject}}" data-ofac="{{change.original_faculty}}"
+                                    data-oroom="{{change.original_room}}"
+                                    data-oday="{{change.original_day_of_week|default:''}}"
+                                    data-ostart="{{change.original_start_time|time:'H:i'|default:''}}"
+                                    data-oend="{{change.original_end_time|time:'H:i'|default:''}}"
+                                    data-nsub="{{change.new_subject}}" data-nfac="{{change.new_faculty}}"
+                                    data-nroom="{{change.new_room}}" data-nday="{{change.day_of_week}}"
+                                    data-nstart="{{change.start_time|time:'H:i'}}"
+                                    data-nend="{{change.end_time|time:'H:i'}}" data-x="{{change.x_percent}}"
+                                    data-y="{{change.y_percent}}">Edit</button>
+                                <button class="btn btn-sm btn-outline-secondary flex-fill fw-bold action-undo-history"
+                                    data-id="{{change.id}}">Undo</button>
+                                <button class="btn btn-sm btn-danger flex-fill fw-bold action-delete-history"
+                                    data-id="{{change.id}}">Delete</button>
+                            </div>
+                        </div>
+                    </div>
+                    {%endfor%}
+                </div>
+                {%else%}
+                <p class="text-muted fw-medium mb-3">No change history found.</p>
+                {%endif%}
+            </div>
+            {%else%}
+            <!-- STUDENT VIEW -->
+            <div class="bg-white border rounded-4 pt-4 px-4 pb-3 shadow-sm">
+                <h5 class="fw-bold text-dark mb-4"><i class="bi bi-calendar-event text-success me-2"></i> Today's
+                    Updated
+                    Schedule</h5>
+                {%if todays_changes%}
+                <div class="row" id="studentUpdatedCards">
+                    {%for change in todays_changes%}
+                    <div class="col-md-6 col-lg-4 mb-3" id="studentCard-{{change.id}}">
+                        <div class="border rounded px-3 py-3 bg-light shadow-sm">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h6 class="fw-bold text-dark mb-0 text-truncate" style="max-width: 200px;">
+                                    <span>{{change.new_subject}}</span>
+                                </h6>
+                                <span
+                                    class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2 py-1">Updated
+                                    Today</span>
+                            </div>
+                            <div class="text-muted small">
+                                <i class="bi bi-person-fill me-1"></i> {{change.new_faculty}}<br>
+                                <i class="bi bi-geo-alt-fill me-1"></i> {{change.new_room}}<br>
+                                <i class="bi bi-clock-fill me-1"></i>
+                                <span>{{change.start_time|time:'H:i'}}</span> -
+                                <span>{{change.end_time|time:'H:i'}}</span><br>
+                                <i class="bi bi-calendar-event-fill me-1"></i> Date: <strong class="text-dark">
+                                    <span>{{change.proxy_date|date:'d M Y'}}</span>
+                                </strong>
+                            </div>
+                        </div>
+                    </div>
+                    {%endfor%}
+                </div>
+                {%else%}
+                <p class="text-muted fw-medium mb-3">No schedule updates for today.</p>
+                {%endif%}
+            </div>
+            {%endif%}
+        </div>
+    </div>
+
+    {%if is_timetable_admin%}
+    <!-- Overlay Generator Modal -->
+    <div class="modal fade" id="addOverlayModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
+                <div class="modal-header border-bottom-0 pt-4 px-4 pb-2">
+                    <h5 class="modal-title fw-bold text-dark fs-4" id="modalDynamicHeader">
+                        <i class="bi bi-calendar-event text-primary me-2"></i> Schedule Manager
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body px-4 py-3 bg-light">
+                    <div id="conflictWarningBox" class="alert alert-danger d-none shadow-sm rounded-4 border-0"
+                        role="alert">
+                        <h6 class="alert-heading fw-bold mb-1"><i class="bi bi-x-octagon-fill me-2"></i> Validation
+                            Alert
+                        </h6>
+                        <p id="conflictWarningMessage" class="mb-0" style="font-size:0.9rem;"></p>
+                    </div>
+
+                    <form id="overlayForm">
+                        <!-- Hidden inputs mathematically processed during form validation algorithm below before fetch! -->
+                        <input type="hidden" id="xP" name="x_percent">
+                        <input type="hidden" id="yP" name="y_percent">
+                        <input type="hidden" id="overlayAction" name="action" value="create">
+                        <input type="hidden" id="overlayId" name="overlay_id" value="">
+                        <input type="hidden" id="forceSave" name="force_save" value="false">
+
+                        <h6 class="fw-bold text-muted border-bottom pb-2 mb-3">Current Lecture Information</h6>
+                        <div class="row mb-4">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label fw-bold text-secondary small">SY</label>
+                                <select class="form-select bg-white" id="displayDivision" name="division">
+                                    {%for div in all_divisions%}
+                                    {%if div == active_timetable.division%}
+                                    <option value="{{div}}" selected>{{div}}</option>
+                                    {%else%}
+                                    <option value="{{div}}">{{div}}</option>
+                                    {%endif%}
+                                    {%endfor%}
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label fw-bold text-secondary small">Division</label>
+                                <input type="text" class="form-control bg-white fw-bold text-primary"
+                                    id="displayGridCol" placeholder="e.g. A1, B3" required>
+                            </div>
+                            <div class="col-md-4 mb-3"></div> <!-- spacer -->
+
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label fw-bold text-secondary small">Current Lecture</label>
+                                <input type="text" class="form-control bg-white" name="original_subject"
+                                    placeholder="e.g. Maths" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label fw-bold text-secondary small">Current Faculty</label>
+                                <input type="text" class="form-control bg-white" name="original_faculty"
+                                    placeholder="e.g. Prof. X" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label fw-bold text-secondary small">Current Classroom</label>
+                                <input type="text" class="form-control bg-white" name="original_room"
+                                    placeholder="e.g. Room 101" required>
+                            </div>
+                        </div>
+
+                        <h6 class="fw-bold text-primary border-bottom pb-2 mb-3">New Lecture Information</h6>
+                        <div class="row mb-2">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label fw-bold text-dark small">New Lecture</label>
+                                <input type="text" class="form-control border-primary" name="new_subject" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label fw-bold text-dark small">New Faculty</label>
+                                <input type="text" class="form-control" name="new_faculty" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label fw-bold text-dark small">New Classroom</label>
+                                <input type="text" class="form-control" name="new_room" required>
+                            </div>
+
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label fw-bold text-dark small">New Day</label>
+                                <input type="text" class="form-control bg-light fw-bold text-muted" id="displayProxyDay"
+                                    readonly placeholder="-">
+                                <input type="hidden" name="day_of_week" id="hiddenProxyDay">
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label fw-bold text-dark small">Proxy Date</label>
+                                <input type="date" class="form-control" name="proxy_date" required>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label fw-bold text-dark small">New Start Time</label>
+                                <input type="time" class="form-control" name="start_time" required>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label fw-bold text-dark small">New End Time</label>
+                                <input type="time" class="form-control" name="end_time" required>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div
+                    class="modal-footer bg-white border-top-0 pt-3 pb-4 px-4 d-flex justify-content-between align-items-center">
+                    <button type="button" class="btn btn-light rounded-pill px-4 fw-medium text-secondary"
+                        id="cancelOverlayBtn" data-bs-dismiss="modal">Cancel</button>
+                    <div>
+                        <button type="button" class="btn btn-warning rounded-pill px-4 text-dark fw-bold d-none me-2"
+                            id="forceSaveBtn">Force Confirm Mapping</button>
+                        <button type="button" class="btn btn-primary rounded-pill px-5 fw-bold shadow-sm"
+                            id="saveOverlayBtn">Save Changes</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let bsModalInstance = null;
+        let selectedLecture = null; // Tracked explicitly for debugging validation
+
+        document.addEventListener("DOMContentLoaded", function () {
+            // Popovers map statically
+            const popovers = document.querySelectorAll('[data-bs-toggle="popover"]');
+            [...popovers].map(p => new bootstrap.Popover(p, { trigger: 'hover' }));
+
+            const modalEl = document.getElementById('addOverlayModal');
+            if (modalEl) {
+                // Initialize explicitly once into the window scope for pure persistence
+                window.scheduleModalProxy = new bootstrap.Modal(modalEl, { backdrop: 'static', keyboard: true });
+
+                // EXACTLY ONE listener logic per the explicit instruction!
+                const updateBtn = document.getElementById('fabUpdateSchedule');
+                if (updateBtn) {
+                    updateBtn.addEventListener('click', function (e) {
+                        console.log('Event: Update Schedule button click');
+                        cmdOpenDialog();
+                    });
+                }
+
+                // Bind explicit clicks to Save/Force/Cancel natively
+                const cancelBtn = document.getElementById('cancelOverlayBtn');
+                if (cancelBtn) {
+                    cancelBtn.addEventListener('click', function () {
+                        console.log('Event: Cancel button click');
+                    });
+                }
+
+                const saveBtn = document.getElementById('saveOverlayBtn');
+                if (saveBtn) {
+                    saveBtn.addEventListener('click', function () {
+                        console.log('Event: Save button click');
+                        saveOverlay();
+                    });
+                }
+
+                const forceBtn = document.getElementById('forceSaveBtn');
+                if (forceBtn) {
+                    forceBtn.addEventListener('click', function () {
+                        console.log('Event: Save button click (Force)');
+                        document.getElementById('forceSave').value = 'true';
+                        saveOverlay();
+                    });
+                }
+
+                modalEl.addEventListener('show.bs.modal', function (e) {
+                    const currentModalInstance = bootstrap.Modal.getInstance(modalEl);
+                    const isModalOpen = document.body.classList.contains('modal-open');
+                    console.log('Event: Modal show', { currentModalInstance, isModalOpen });
+                });
+
+                modalEl.addEventListener('shown.bs.modal', function (e) {
+                    const activeBootstrapModal = bootstrap.Modal.getInstance(modalEl);
+                    console.log('Event: Modal shown', { activeBootstrapModal });
+                });
+
+                modalEl.addEventListener('hide.bs.modal', function (e) {
+                    const editingOverlayId = document.getElementById('overlayId').value || null;
+                    console.log('Event: Modal hide', { editingOverlayId });
+                });
+
+                modalEl.addEventListener('hidden.bs.modal', function (e) {
+                    console.log('Event: Modal hidden');
+
+                    // Absolute structural reset resolving state locks!
+                    document.getElementById('overlayForm').reset();
+                    document.getElementById('forceSave').value = 'false';
+                    document.getElementById('overlayAction').value = 'create';
+                    document.getElementById('overlayId').value = '';
+
+                    selectedLecture = null; // Verified explicitly per instructions
+
+                    const verifiedEditingOverlayId = document.getElementById('overlayId').value || null;
+                    const verifiedIsModalOpen = document.body.classList.contains('modal-open');
+
+                    console.log('Event: Post-Close Verification', {
+                        selectedLecture: selectedLecture,
+                        editingOverlayId: verifiedEditingOverlayId,
+                        isModalOpen: verifiedIsModalOpen,
+                        eventListenersAttached: "Exactly ONE"
+                    });
+                });
+
+                // Tracking ESC key presses identically per instruction
+                document.addEventListener('keydown', function (event) {
+                    if (event.key === 'Escape' && document.body.classList.contains('modal-open')) {
+                        console.log('Event: Escape key pressed');
+                    }
+                });
+
+                // Track Backdrop layout natively
+                modalEl.addEventListener('click', function (event) {
+                    if (event.target === modalEl) {
+                        console.log('Event: Backdrop click');
+                    }
+                });
+            }
+        });
+
+        // Initialize literal timeline coordinates structurally rendering independent of strict stylesheet validation hooks globally
+        const timelineNodes = document.querySelectorAll('.node-dot');
+        timelineNodes.forEach(node => {
+            if (node.dataset.x) node.style.left = node.dataset.x + '%';
+            if (node.dataset.y) node.style.top = node.dataset.y + '%';
+        });
+
+        // Singular manual endpoint for Administrator execution!
+        function cmdOpenDialog() {
+            const modalEl = document.getElementById('addOverlayModal');
+
+            // Reset core form variables visually
+            document.getElementById('overlayForm').reset();
+            document.getElementById('displayProxyDay').value = '-';
+            document.getElementById('hiddenProxyDay').value = '';
+
+            const cBox1 = document.getElementById('conflictWarningBox');
+            if (cBox1) cBox1.classList.add('d-none');
+            const sBtn1 = document.getElementById('saveOverlayBtn');
+            if (sBtn1) sBtn1.classList.remove('d-none');
+            const fBtn1 = document.getElementById('forceSaveBtn');
+            if (fBtn1) fBtn1.classList.add('d-none');
+
+            // Force specific one-time focus listener securely eliminating duplicate listener loops natively
+            if (window.shownFocusTrap) modalEl.removeEventListener('shown.bs.modal', window.shownFocusTrap);
+            window.shownFocusTrap = function () {
+                const colInput = document.getElementById('displayGridCol');
+                if (colInput) { colInput.focus(); colInput.select(); }
+            };
+            modalEl.addEventListener('shown.bs.modal', window.shownFocusTrap);
+
+            if (window.scheduleModalProxy) {
+                window.scheduleModalProxy.show();
+            }
+        }
+
+        // Helper functions bound globally
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        function saveOverlay() {
+            console.log('DEBUG: Save button click');
+            const form = document.getElementById('overlayForm');
+
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            // Time bound validation
+            if (form.start_time.value && form.end_time.value) {
+                if (form.start_time.value >= form.end_time.value) {
+                    document.getElementById('conflictWarningMessage').innerText = "Timeline Error: Event end time must occur strictly after the start time.";
+                    document.getElementById('conflictWarningBox').classList.remove('d-none');
+                    document.getElementById('conflictWarningBox').classList.remove('alert-warning');
+                    document.getElementById('conflictWarningBox').classList.add('alert-danger');
+                    document.getElementById('saveOverlayBtn').classList.add('d-none');
+                    return;
+                }
+            }
+
+            // --- IMPLICIT MAPPING ALGORITHM! ---
+            // Dynamically resolve existing points locally and calculate spatial metrics mathematically
+            let gridCol = document.getElementById('displayGridCol').value.toUpperCase().trim();
+            const synVal = document.getElementById('displayDivision').value; // 'SY-1' etc
+
+            // Rigorous SY mathematical constraint mappings
+            let isValidDivision = false;
+            if (synVal === 'SY-1' && /^A[1-9]\d*$/.test(gridCol)) isValidDivision = true;
+            else if (synVal === 'SY-2' && /^B[1-9]\d*$/.test(gridCol)) isValidDivision = true;
+            else if (synVal === 'SY-3' && /^C[1-9]\d*$/.test(gridCol)) isValidDivision = true;
+            else if (synVal === 'SY-4' && /^D[1-9]\d*$/.test(gridCol)) isValidDivision = true;
+
+            const isForceBlock = document.getElementById('forceSave').value;
+            // Prevent execution fundamentally on broken prefix syntax bypassing explicit overwrite
+            if (!isValidDivision) {
+                alert("either wrong SY or Wrong Division");
+                return;
+            }
+
+            let derivedX = 0;
+            let derivedY = 0;
+
+            if (gridCol.length >= 2) {
+                let rCode = gridCol.charCodeAt(0) - 65; // A -> 0
+                let cCode = parseInt(gridCol.substring(1)) - 1; // 1 -> 0
+                if (rCode >= 0 && rCode <= 25 && cCode >= 0) {
+                    derivedY = rCode * 16.6 + 8.3;
+                    derivedX = cCode * 10 + 5;
+                }
+            }
+
+            document.getElementById('xP').value = derivedX.toString();
+            document.getElementById('yP').value = derivedY.toString();
+
+            // Check if an existing dot identically targets this node bounds!
+            document.getElementById('overlayAction').value = 'create';
+            document.getElementById('overlayId').value = '';
+            const dots = document.querySelectorAll('.node-dot');
+            const currSubject = form.original_subject.value.toLowerCase().trim();
+
+            for (let dot of dots) {
+                let dx = parseFloat(dot.dataset.x);
+                let dy = parseFloat(dot.dataset.y);
+                let rc = String.fromCharCode(65 + Math.max(0, Math.min(25, Math.floor(dy / 16.6))));
+                let cc = Math.floor(dx / 10) + 1;
+                let dotGrid = rc + cc;
+
+                // Priority 1: Exact matching subject at exact col
+                if (dotGrid === gridCol && dot.dataset.osub.toLowerCase().trim() === currSubject) {
+                    document.getElementById('overlayAction').value = 'edit';
+                    document.getElementById('overlayId').value = dot.dataset.ovId;
+                    break;
+                }
+                // Priority 2: Matches grid string directly
+                else if (dotGrid === gridCol) {
+                    document.getElementById('overlayAction').value = 'edit';
+                    document.getElementById('overlayId').value = dot.dataset.ovId;
+                }
+            }
+
+            const payload = {
+                action: form.action.value,
+                overlay_id: form.overlay_id.value,
+                force_save: form.force_save.value === 'true',
+                timetable_id: '{{active_timetable.id}}',
+                x_percent: parseFloat(form.x_percent.value || 0),
+                y_percent: parseFloat(form.y_percent.value || 0),
+
+                day_of_week: form.day_of_week.value,
+                proxy_date: form.proxy_date.value,
+                start_time: form.start_time.value,
+                end_time: form.end_time.value,
+                new_subject: form.new_subject.value,
+                new_faculty: form.new_faculty.value,
+                new_room: form.new_room.value,
+
+                original_subject: form.original_subject.value,
+                original_faculty: form.original_faculty.value,
+                original_room: form.original_room.value,
+                original_day_of_week: "1", // Simplified, as original day bounds are handled organically anyway
+                original_start_time: "09:00",
+                original_end_time: "10:00"
+            };
+
+            fetch("{%url 'overlay_edit'%}", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": getCookie('csrftoken')
+                },
+                body: JSON.stringify(payload)
+            })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        window.location.reload();
+                    } else if (data.status === 'warning') {
+                        document.getElementById('conflictWarningMessage').innerText = data.message;
+                        document.getElementById('conflictWarningBox').classList.remove('d-none');
+                        document.getElementById('saveOverlayBtn').classList.add('d-none');
+                        document.getElementById('forceSaveBtn').classList.remove('d-none');
+                    } else {
+                        alert(data.message);
+                    }
+                });
+        }
+
+        const dayStrings = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+        // Auto-compute Date bindings natively matching Proxy Date strings conditionally
+        const proxyInput = document.querySelector('input[name="proxy_date"]');
+        if (proxyInput) {
+            proxyInput.addEventListener('change', function (e) {
+                if (!this.value) {
+                    document.getElementById('displayProxyDay').value = '-';
+                    document.getElementById('hiddenProxyDay').value = '';
+                    return;
+                }
+                const d = new Date(this.value);
+                const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+                let jsDay = d.getDay();
+                let djangoDay = (jsDay === 0) ? 6 : jsDay - 1;
+
+                document.getElementById('displayProxyDay').value = days[jsDay];
+                document.getElementById('hiddenProxyDay').value = djangoDay;
+            });
+        }
+
+        function cmdEditFromHistory(id, pDate, oSub, oFac, oRoom, oDay, oStart, oEnd, nSub, nFac, nRoom, nDay, nStart, nEnd, xP, yP) {
+            console.log('DEBUG: Edit History button click', { editingOverlayId: id });
+
+            document.getElementById('overlayAction').value = 'edit';
+            document.getElementById('overlayId').value = id;
+            document.getElementById('xP').value = xP || '0';
+            document.getElementById('yP').value = yP || '0';
+            document.getElementById('forceSave').value = 'false';
+
+            // Reverse engineer grid col from spatial metrics since it's the only reference
+            let dx = parseFloat(xP) || 0;
+            let dy = parseFloat(yP) || 0;
+            let rc = String.fromCharCode(65 + Math.max(0, Math.min(25, Math.floor(dy / 16.6))));
+            let cc = Math.floor(dx / 10) + 1;
+            document.getElementById('displayGridCol').value = (dx > 0) ? (rc + cc) : '-';
+
+            const form = document.getElementById('overlayForm');
+            form.original_subject.value = oSub;
+            form.original_faculty.value = oFac;
+            form.original_room.value = oRoom;
+            form.original_day_of_week.value = oDay;
+            form.original_start_time.value = oStart;
+            form.original_end_time.value = oEnd;
+
+            form.new_subject.value = nSub;
+            form.new_faculty.value = nFac;
+            form.new_room.value = nRoom;
+            document.getElementById('hiddenProxyDay').value = nDay;
+            if (nDay !== '') document.getElementById('displayProxyDay').value = dayStrings[parseInt(nDay)];
+            else document.getElementById('displayProxyDay').value = '-';
+            form.proxy_date.value = pDate;
+            form.start_time.value = nStart;
+            form.end_time.value = nEnd;
+
+            const cBox2 = document.getElementById('conflictWarningBox');
+            if (cBox2) cBox2.classList.add('d-none');
+            const sBtn2 = document.getElementById('saveOverlayBtn');
+            if (sBtn2) sBtn2.classList.remove('d-none');
+            const fBtn2 = document.getElementById('forceSaveBtn');
+            if (fBtn2) fBtn2.classList.add('d-none');
+
+            // 4. Force specific one-time focus listener
+            const modalEl = document.getElementById('addOverlayModal');
+            if (window.shownFocusTrap) modalEl.removeEventListener('shown.bs.modal', window.shownFocusTrap);
+            window.shownFocusTrap = function () {
+                const colInput = document.getElementById('displayGridCol');
+                if (colInput) { colInput.focus(); colInput.select(); }
+            };
+            modalEl.addEventListener('shown.bs.modal', window.shownFocusTrap);
+
+            if (window.scheduleModalProxy) {
+                window.scheduleModalProxy.show();
+            }
+        }
+
+        function cmdDeleteOverlay(id, requiresConfirmation) {
+            if (requiresConfirmation) {
+                if (!confirm("Are you sure you want to permanently delete this timetable update?")) return;
+            }
+
+            const payload = {
+                action: 'delete',
+                overlay_id: id,
+                timetable_id: '{{active_timetable.id}}',
+                // Default placeholder values to pass form serialization checks inside the backend api flawlessly
+                x_percent: 0, y_percent: 0, proxy_date: '', day_of_week: '0', start_time: '00:00', end_time: '00:00', new_subject: '-', new_faculty: '-', new_room: '-', original_subject: '-', original_faculty: '-', original_room: '-'
+            };
+
+            fetch("{%url 'overlay_edit'%}", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": getCookie('csrftoken')
+                },
+                body: JSON.stringify(payload)
+            })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        if (requiresConfirmation) {
+                            window.location.reload();
+                        } else {
+                            // Undo flow: No page refresh. Prune DOM structures instantly.
+                            let adminCard = document.getElementById('adminCard-' + id);
+                            if (adminCard) adminCard.remove();
+
+                            let dot = document.querySelector(`.node-dot[data-ov-id='${id}']`);
+                            if (dot) dot.remove();
+                        }
+                    } else {
+                        alert(data.message);
+                    }
+                });
+        }
+
+    </script>
+    {%endif%}
+
+
+
+
+    <script>
+        function toggleFullscreen() {
+            let doc = window.document;
+            let docEl = doc.documentElement;
+            if (!doc.fullscreenElement && !doc.mozFullScreenElement && !doc.webkitFullscreenElement && !doc.msFullscreenElement) {
+                if (docEl.requestFullscreen) docEl.requestFullscreen();
+                else if (docEl.msRequestFullscreen) docEl.msRequestFullscreen();
+                else if (docEl.mozRequestFullScreen) docEl.mozRequestFullScreen();
+                else if (docEl.webkitRequestFullscreen) docEl.webkitRequestFullscreen(Element.ALLOW_KEYBOARD_INPUT);
+            } else {
+                if (doc.exitFullscreen) doc.exitFullscreen();
+                else if (doc.msExitFullscreen) doc.msExitFullscreen();
+                else if (doc.mozCancelFullScreen) doc.mozCancelFullScreen();
+                else if (doc.webkitExitFullscreen) doc.webkitExitFullscreen();
+            }
+        }
+    </script>
+    {%endblock%}

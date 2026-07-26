@@ -1,0 +1,219 @@
+{%extends 'base.html'%}
+{%load static%}
+
+{%block content%}
+<style>
+    .admin-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        padding: 2rem;
+        height: 100%;
+    }
+
+    .file-drop-area {
+        border: 2px dashed #cbd5e1;
+        border-radius: 12px;
+        padding: 3rem 2rem;
+        text-align: center;
+        background: #f8fafc;
+        transition: all 0.2s ease;
+        cursor: pointer;
+    }
+
+    .file-drop-area:hover {
+        background: #eff6ff;
+        border-color: var(--primary-blue, #2563eb);
+    }
+
+    .file-input {
+        opacity: 0;
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+    }
+
+    .metadata-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.75rem 0;
+        border-bottom: 1px dashed #e2e8f0;
+    }
+</style>
+
+<div class="row">
+    <!-- Active Document Status -->
+    <div class="col-lg-5 mb-4">
+        <div class="admin-card">
+            <h5 class="fw-bold text-dark mb-4"><i class="bi bi-info-circle text-primary me-2"></i> Active Calendar
+                Details</h5>
+
+            {%if calendar%}
+            <div class="bg-light rounded p-3 mb-4 d-flex align-items-center">
+                <i class="bi bi-file-earmark-pdf-fill text-danger fs-1 me-3"></i>
+                <div>
+                    <h6 class="fw-bold mb-1">Current Academic Calendar</h6>
+                    <small class="text-muted">Globally Active for all Students & Visitors</small>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <div class="metadata-row">
+                    <span class="text-muted fw-bold" style="font-size: 0.85rem;">SEMESTER</span>
+                    <strong class="text-dark">{{calendar.semester}}</strong>
+                </div>
+                <div class="metadata-row">
+                    <span class="text-muted fw-bold" style="font-size: 0.85rem;">ACADEMIC YEAR</span>
+                    <strong class="text-dark">{{calendar.academic_year}}</strong>
+                </div>
+                <div class="metadata-row">
+                    <span class="text-muted fw-bold" style="font-size: 0.85rem;">UPLOADED BY</span>
+                    <strong class="text-dark">
+    {{calendar.uploaded_by.first_name|default:calendar.uploaded_by.username}}
+</strong>
+                </div>
+                <div class="metadata-row">
+                    <span class="text-muted fw-bold" style="font-size: 0.85rem;">UPLOAD DATE</span>
+                    <strong class="text-dark">{{calendar.uploaded_at|date:"M d, Y H:i"}}</strong>
+                </div>
+                <div class="metadata-row align-items-center border-0">
+                    <span class="text-muted fw-bold" style="font-size: 0.85rem;">STATUS</span>
+                    <span class="badge bg-success rounded-pill px-3">{{calendar.status}}</span>
+                </div>
+            </div>
+
+            <!-- Management Actions -->
+            <div class="d-flex gap-2">
+                <a href="{{calendar.calendar_pdf.url}}" target="_blank"
+                    class="btn btn-outline-primary fw-medium w-100"><i class="bi bi-zoom-in me-1"></i> Preview</a>
+                <a href="{{calendar.calendar_pdf.url}}" download class="btn btn-dark fw-medium w-100"><i
+                        class="bi bi-download me-1"></i> Download</a>
+            </div>
+
+            <button class="btn btn-danger w-100 fw-medium mt-2" data-bs-toggle="modal" data-bs-target="#deleteModal"><i
+                    class="bi bi-trash3 me-1"></i> Delete Calendar</button>
+
+            {%else%}
+            <div class="text-center py-5 text-muted">
+                <div
+                    style="width: 80px; height: 80px; background: #f8fafc; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem;">
+                    <i class="bi bi-slash-circle fs-2"></i>
+                </div>
+                <h6>No Calendar Active</h6>
+                <small>Upload a new academic calendar to populate the frontend.</small>
+            </div>
+            {%endif%}
+        </div>
+    </div>
+
+    <!-- Upload/Replace Document Panel -->
+    <div class="col-lg-7 mb-4">
+        <div class="admin-card">
+            <h5 class="fw-bold text-dark mb-4">
+                <i class="bi bi-cloud-arrow-up text-primary me-2"></i>
+                {%if calendar%}Replace Existing Calendar{%else%}Upload New Calendar{%endif%}
+            </h5>
+
+            <form method="POST" enctype="multipart/form-data" id="uploadForm">
+                {%csrf_token%}
+                <div class="row gx-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold text-muted" style="font-size: 0.8rem;">ACADEMIC YEAR</label>
+                        <input type="text" name="academic_year" class="form-control" placeholder="e.g. 2026-2027"
+                            required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold text-muted" style="font-size: 0.8rem;">SEMESTER</label>
+                        <input type="text" name="semester" class="form-control" placeholder="e.g. Odd Semester / Sem 5"
+                            required>
+                    </div>
+                </div>
+
+                <div class="position-relative file-drop-area mb-4">
+                    <input type="file" name="calendar_pdf" class="file-input" id="pdfInput" accept="application/pdf"
+                        required>
+                    <i class="bi bi-file-earmark-pdf fs-1 text-secondary mb-2 d-block"></i>
+                    <h6 class="fw-bold text-dark mb-1" id="fileNameDisplay">Drag & Drop PDF or Click to Browse</h6>
+                    <small class="text-muted">Maximum file size: 10MB</small>
+                </div>
+
+                {%if calendar%}
+                <!-- Trigger Confirmation Modal for Replacement -->
+                <button type="button" class="btn btn-warning w-100 py-3 fw-bold rounded-pill text-dark shadow-sm"
+                    data-bs-toggle="modal" data-bs-target="#replaceModal">
+                    <i class="bi bi-arrow-repeat me-2"></i> Replace Target Calendar
+                </button>
+                {%else%}
+                <button type="submit" class="btn btn-primary w-100 py-3 fw-bold rounded-pill shadow-sm">
+                    <i class="bi bi-cloud-upload me-2"></i> Upload to OS Base
+                </button>
+                {%endif%}
+
+                <!-- Replace Confirmation Modal -->
+                <div class="modal fade" id="replaceModal" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
+                            <div class="modal-header border-bottom-0 pb-0">
+                                <h5 class="modal-title fw-bold">Replace Global Calendar?</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body py-4">
+                                <p class="text-muted mb-0">By uploading this new document, you will completely override
+                                    the existing <strong>{{calendar.academic_year}}</strong> calendar. This action
+                                    will immediately reflect across all student and visitor dashboards globally.</p>
+                            </div>
+                            <div class="modal-footer border-top-0 pt-0">
+                                <button type="button" class="btn btn-light rounded-pill px-4"
+                                    data-bs-dismiss="modal">Cancel</button>
+                                <button type="button" class="btn btn-warning rounded-pill px-4 fw-bold"
+                                    onclick="document.getElementById('uploadForm').submit();">Confirm
+                                    Replacement</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+{%if calendar%}
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
+            <div class="modal-header border-bottom-0 pb-0">
+                <h5 class="modal-title fw-bold text-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    Critical Action Warning</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body py-4">
+                <p class="text-muted mb-0">You are about to permanently delete the active Academic Calendar. Students
+                    and Visitors will immediately be redirected to the "Empty State" layout until a new calendar is
+                    uploaded. This cannot be undone.</p>
+            </div>
+            <div class="modal-footer border-top-0 pt-0">
+                <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                <form action="{%url 'calendar_delete'%}" method="POST" class="m-0">
+                    {%csrf_token%}
+                    <button type="submit" class="btn btn-danger rounded-pill px-4 fw-bold">Force Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{%endif%}
+
+<script>
+    // Simple script to show selected file name in drop area
+    document.getElementById('pdfInput').addEventListener('change', function (e) {
+        if (e.target.files.length > 0) {
+            document.getElementById('fileNameDisplay').innerHTML = `<span class="text-primary"><i class="bi bi-file-check-fill me-1"></i> ${e.target.files[0].name}</span>`;
+        }
+    });
+</script>
+{%endblock%}

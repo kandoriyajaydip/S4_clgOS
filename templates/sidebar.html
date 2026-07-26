@@ -1,0 +1,317 @@
+<!-- Sidebar -->
+<!-- Sidebar -->
+<style>
+        #sidebar-wrapper {
+                border-right: 1px solid rgba(0, 0, 0, 0.05);
+                scrollbar-width: thin;
+                box-shadow: 2px 0 10px rgba(0, 0, 0, 0.01);
+        }
+
+        .sidebar-link-item {
+                font-weight: 500;
+                font-size: 0.95rem;
+                transition: all 0.2s ease;
+        }
+
+        .sidebar-link-item.active {
+                background-color: var(--primary-blue, #2563eb) !important;
+                color: white !important;
+                box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2);
+        }
+
+        .sidebar-link-item:hover:not(.active) {
+                background-color: #f3f4f6;
+        }
+
+        .sidebar-active-text {
+                color: var(--primary-blue, #2563eb);
+                font-weight: 600;
+        }
+
+        .sidebar-sublink {
+                font-size: 0.9rem;
+                transition: color 0.2s ease;
+                padding-left: 1rem;
+        }
+
+        .sidebar-sublink:hover {
+                color: var(--primary-blue, #2563eb) !important;
+        }
+</style>
+<div id="sidebar-wrapper" class="bg-white">
+        <div class="sidebar-heading text-center py-4 fs-4 fw-bold d-flex align-items-center justify-content-center"
+                style="color: var(--dark-bg); border-bottom: 1px solid rgba(0,0,0,0.05);">
+                <i class="bi bi-layers-fill me-2" style="color: var(--primary-blue);"></i> <span>ClgOS</span>
+        </div>
+        <div class="list-group list-group-flush mt-2 px-3 pb-5" style="overflow-y: auto; height: calc(100vh - 80px);">
+
+                <!-- Dashboard -->
+                <a href="{%url 'home'%}"
+                        class="list-group-item list-group-item-action border-0 rounded my-1 sidebar-link-item text-secondary {%if request.resolver_match.url_name == 'home'%}active text-white{%endif%}">
+                        <i class="bi bi-grid-1x2-fill me-3"></i>Dashboard
+                </a>
+
+                <!-- Profile -->
+                <a href="#profileMenu" data-bs-toggle="collapse"
+                        class="list-group-item list-group-item-action border-0 rounded my-1 {%if 'my_profile' in request.path or 'edit_profile' in request.path or 'change_password' in request.path%}active text-white{%else%}text-secondary{%endif%} sidebar-link-item d-flex justify-content-between align-items-center">
+                        <div><i class="bi bi-person-circle me-3"></i>Profile</div>
+                        <i class="bi bi-chevron-down opacity-50" style="font-size: 0.75rem;"></i>
+                </a>
+                <div class="collapse {%if 'my_profile' in request.path or 'edit_profile' in request.path or 'change_password' in request.path%}show{%endif%}"
+                        id="profileMenu">
+                        <div class="ms-4 ps-2 border-start my-1" style="border-color: #e5e7eb !important;">
+                                <a href="{%url 'my_profile'%}"
+                                        class="text-decoration-none d-block py-2 {%if 'my_profile' in request.path%}text-primary fw-bold{%else%}text-secondary{%endif%} sidebar-sublink">My
+                                        Profile</a>
+                                {% if not request.user.is_staff and not request.user.is_superuser %}
+                                <a href="{%url 'change_password_request'%}"
+                                        class="text-decoration-none d-block py-2 {%if 'change_password' in request.path%}text-primary fw-bold{%else%}text-secondary{%endif%} sidebar-sublink">Change
+                                        Password</a>
+                                {% endif %}
+                        </div>
+                </div>
+
+                <!-- Academics -->
+                <a href="#academicsMenu" data-bs-toggle="collapse"
+                        class="list-group-item list-group-item-action border-0 rounded my-1 {%if 'calendar_management' in request.path or 'academic_calendar' in request.path or 'timetable_view' in request.path or 'attendance_student' in request.path or 'subjects' in request.path or 'internal_marks' in request.path or 'semester_marksheet' in request.path or 'timetable' in request.path or 'calendar' in request.path or 'attendance' in request.path or 'academics' in request.path%}active text-white{%else%}text-secondary{%endif%} sidebar-link-item d-flex justify-content-between align-items-center">
+                        <div><i class="bi bi-book-half me-3"></i>Academics</div>
+                        <i class="bi bi-chevron-down opacity-50" style="font-size: 0.75rem;"></i>
+                </a>
+                <div class="collapse {%if 'calendar_management' in request.path or 'academic_calendar' in request.path or 'timetable_view' in request.path or 'attendance_student' in request.path or 'subjects' in request.path or 'internal_marks' in request.path or 'semester_marksheet' in request.path or 'timetable' in request.path or 'calendar' in request.path or 'attendance' in request.path or 'academics' in request.path%}show{%endif%}"
+                        id="academicsMenu">
+                        <div class="ms-4 ps-2 border-start my-1" style="border-color: #e5e7eb !important;">
+
+
+
+                                <a href="{%url 'calendar_management'%}"
+                                        class="text-decoration-none d-block py-2 fw-medium sidebar-sublink"
+                                        style="color: var(--primary-blue);">
+                                        <i class="bi bi-shield-lock me-1"></i> Calendar Management
+                                </a>
+
+
+
+                                <a href="{%url 'academic_calendar'%}"
+                                        class="text-decoration-none d-block py-2 {%if 'academic_calendar' in request.path%}text-primary fw-bold{%else%}text-secondary{%endif%} sidebar-sublink">Academic
+                                        Calendar</a>
+                                <a href="{%url 'timetable_view'%}"
+                                        class="text-decoration-none d-block py-2 {%if 'timetable_view' in request.path%}text-primary fw-bold{%else%}text-secondary{%endif%} sidebar-sublink">Timetable</a>
+                                <a href="{%url 'attendance_student'%}"
+                                        class="text-decoration-none d-block py-2 {%if 'attendance_student' in request.path%}text-primary fw-bold{%else%}text-secondary{%endif%} sidebar-sublink">Attendance</a>
+                                <a href="{%url 'os_placeholder' 'subjects'%}"
+                                        class="text-decoration-none d-block py-2 {%if 'subjects' in request.path%}text-primary fw-bold{%else%}text-secondary{%endif%} sidebar-sublink">Subjects</a>
+                                <a href="{%url 'os_placeholder' 'internal_marks'%}"
+                                        class="text-decoration-none d-block py-2 {%if 'internal_marks' in request.path%}text-primary fw-bold{%else%}text-secondary{%endif%} sidebar-sublink">Internal
+                                        Marks</a>
+                                <a href="{%url 'os_placeholder' 'semester_marksheet'%}"
+                                        class="text-decoration-none d-block py-2 {%if 'semester_marksheet' in request.path%}text-primary fw-bold{%else%}text-secondary{%endif%} sidebar-sublink">Semester
+                                        Marksheet</a>
+                        </div>
+                </div>
+
+                <!-- Study Hub -->
+                <a href="#studyMenu" data-bs-toggle="collapse"
+                        class="list-group-item list-group-item-action border-0 rounded my-1 {%if 'notes' in request.path or 'question-bank' in request.path or 'syllabus' in request.path or 'books' in request.path or 'admin-upload' in request.path or 'student/ai-chat' in request.path%}active text-white{%else%}text-secondary{%endif%} sidebar-link-item d-flex justify-content-between align-items-center">
+                        <div><i class="bi bi-journal-album me-3"></i>Study Hub</div>
+                        <i class="bi bi-chevron-down opacity-50" style="font-size: 0.75rem;"></i>
+                </a>
+                <div class="collapse {%if 'notes' in request.path or 'question-bank' in request.path or 'syllabus' in request.path or 'books' in request.path or 'admin-upload' in request.path or 'student/ai-chat' in request.path%}show{%endif%}"
+                        id="studyMenu">
+                        <div class="ms-4 ps-2 border-start my-1" style="border-color: #e5e7eb !important;">
+                                {% if request.user.is_staff or request.user.is_superuser %}
+                                <a href="{% url 'studyhub_admin_upload' %}"
+                                        class="text-decoration-none d-block py-2 {%if 'admin-upload' in request.path%}text-primary fw-bold{%else%}text-secondary{%endif%} sidebar-sublink">
+                                        <i class="bi bi-cloud-arrow-up me-1 text-warning"></i>Upload Resource</a>
+                                {% endif %}
+                                <a href="{% url 'studyhub_student_notes' %}"
+                                        class="text-decoration-none d-block py-2 {%if 'notes' in request.path or 'student/ai-chat' in request.path%}text-primary fw-bold{%else%}text-secondary{%endif%} sidebar-sublink">Notes</a>
+                                <a href="{% url 'studyhub_student_qb' %}"
+                                        class="text-decoration-none d-block py-2 {%if 'question-bank' in request.path%}text-primary fw-bold{%else%}text-secondary{%endif%} sidebar-sublink">Question
+                                        Bank</a>
+                                <a href="{% url 'studyhub_student_syllabus' %}"
+                                        class="text-decoration-none d-block py-2 {%if 'syllabus' in request.path%}text-primary fw-bold{%else%}text-secondary{%endif%} sidebar-sublink">Syllabus</a>
+                                <a href="{% url 'studyhub_student_books' %}"
+                                        class="text-decoration-none d-block py-2 {%if 'books' in request.path%}text-primary fw-bold{%else%}text-secondary{%endif%} sidebar-sublink">Books
+                                        & Resources</a>
+                        </div>
+                </div>
+
+                <!-- Campus -->
+                <a href="#campusMenu" data-bs-toggle="collapse"
+                        class="list-group-item list-group-item-action border-0 rounded my-1 {%if 'about_college' in request.path or 'departments' in request.path or 'faculty_directory' in request.path or 'campus_facilities' in request.path or 'clubs' in request.path%}active text-white{%else%}text-secondary{%endif%} sidebar-link-item d-flex justify-content-between align-items-center">
+                        <div><i class="bi bi-building me-3"></i>Campus</div>
+                        <i class="bi bi-chevron-down opacity-50" style="font-size: 0.75rem;"></i>
+                </a>
+                <div class="collapse {%if 'about_college' in request.path or 'departments' in request.path or 'faculty_directory' in request.path or 'campus_facilities' in request.path or 'clubs' in request.path%}show{%endif%}"
+                        id="campusMenu">
+                        <div class="ms-4 ps-2 border-start my-1" style="border-color: #e5e7eb !important;">
+                                <a href="{%url 'os_placeholder' 'about_college'%}"
+                                        class="text-decoration-none d-block py-2 {%if 'about_college' in request.path%}text-primary fw-bold{%else%}text-secondary{%endif%} sidebar-sublink">About
+                                        College</a>
+                                <a href="{%url 'os_placeholder' 'departments'%}"
+                                        class="text-decoration-none d-block py-2 {%if 'departments' in request.path%}text-primary fw-bold{%else%}text-secondary{%endif%} sidebar-sublink">Departments</a>
+                                <a href="{%url 'os_placeholder' 'faculty_directory'%}"
+                                        class="text-decoration-none d-block py-2 {%if 'faculty_directory' in request.path%}text-primary fw-bold{%else%}text-secondary{%endif%} sidebar-sublink">Faculty
+                                        Directory</a>
+                                <a href="{%url 'os_placeholder' 'campus_facilities'%}"
+                                        class="text-decoration-none d-block py-2 {%if 'campus_facilities' in request.path%}text-primary fw-bold{%else%}text-secondary{%endif%} sidebar-sublink">Campus
+                                        Facilities</a>
+                                <a href="{%url 'os_placeholder' 'clubs'%}"
+                                        class="text-decoration-none d-block py-2 {%if 'clubs' in request.path%}text-primary fw-bold{%else%}text-secondary{%endif%} sidebar-sublink">Clubs
+                                        &
+                                        Communities</a>
+                        </div>
+                </div>
+
+                <!-- Notices -->
+                <a href="#noticesMenu" data-bs-toggle="collapse"
+                        class="list-group-item list-group-item-action border-0 rounded my-1 {%if 'academic_notices' in request.path or 'general_notices' in request.path or 'circulars' in request.path%}active text-white{%else%}text-secondary{%endif%} sidebar-link-item d-flex justify-content-between align-items-center">
+                        <div><i class="bi bi-megaphone me-3"></i>Notices</div>
+                        <i class="bi bi-chevron-down opacity-50" style="font-size: 0.75rem;"></i>
+                </a>
+                <div class="collapse {%if 'academic_notices' in request.path or 'general_notices' in request.path or 'circulars' in request.path%}show{%endif%}"
+                        id="noticesMenu">
+                        <div class="ms-4 ps-2 border-start my-1" style="border-color: #e5e7eb !important;">
+                                <a href="{%url 'os_placeholder' 'academic_notices'%}"
+                                        class="text-decoration-none d-block py-2 {%if 'academic_notices' in request.path%}text-primary fw-bold{%else%}text-secondary{%endif%} sidebar-sublink">Academic
+                                        Notices</a>
+                                <a href="{%url 'os_placeholder' 'general_notices'%}"
+                                        class="text-decoration-none d-block py-2 {%if 'general_notices' in request.path%}text-primary fw-bold{%else%}text-secondary{%endif%} sidebar-sublink">General
+                                        Notices</a>
+                                <a href="{%url 'os_placeholder' 'circulars'%}"
+                                        class="text-decoration-none d-block py-2 {%if 'circulars' in request.path%}text-primary fw-bold{%else%}text-secondary{%endif%} sidebar-sublink">Circulars</a>
+                        </div>
+                </div>
+
+                <!-- Events -->
+                <a href="#eventsMenu" data-bs-toggle="collapse"
+                        class="list-group-item list-group-item-action border-0 rounded my-1 {%if 'upcoming_events' in request.path or 'registered_events' in request.path or 'certificates' in request.path or 'event_gallery' in request.path%}active text-white{%else%}text-secondary{%endif%} sidebar-link-item d-flex justify-content-between align-items-center">
+                        <div><i class="bi bi-calendar-event me-3"></i>Events</div>
+                        <i class="bi bi-chevron-down opacity-50" style="font-size: 0.75rem;"></i>
+                </a>
+                <div class="collapse {%if 'upcoming_events' in request.path or 'registered_events' in request.path or 'certificates' in request.path or 'event_gallery' in request.path%}show{%endif%}"
+                        id="eventsMenu">
+                        <div class="ms-4 ps-2 border-start my-1" style="border-color: #e5e7eb !important;">
+                                <a href="{%url 'os_placeholder' 'upcoming_events'%}"
+                                        class="text-decoration-none d-block py-2 {%if 'upcoming_events' in request.path%}text-primary fw-bold{%else%}text-secondary{%endif%} sidebar-sublink">Upcoming
+                                        Events</a>
+                                <a href="{%url 'os_placeholder' 'registered_events'%}"
+                                        class="text-decoration-none d-block py-2 {%if 'registered_events' in request.path%}text-primary fw-bold{%else%}text-secondary{%endif%} sidebar-sublink">Registered
+                                        Events</a>
+                                <a href="{%url 'os_placeholder' 'certificates'%}"
+                                        class="text-decoration-none d-block py-2 {%if 'certificates' in request.path%}text-primary fw-bold{%else%}text-secondary{%endif%} sidebar-sublink">Certificates</a>
+                                <a href="{%url 'os_placeholder' 'event_gallery'%}"
+                                        class="text-decoration-none d-block py-2 {%if 'event_gallery' in request.path%}text-primary fw-bold{%else%}text-secondary{%endif%} sidebar-sublink">Event
+                                        Gallery</a>
+                        </div>
+                </div>
+
+                <!-- Projects -->
+                <a href="#projectsMenu" data-bs-toggle="collapse"
+                        class="list-group-item list-group-item-action border-0 rounded my-1 {%if 'my_projects' in request.path or 'project_groups' in request.path or 'repository' in request.path or 'project_submission' in request.path%}active text-white{%else%}text-secondary{%endif%} sidebar-link-item d-flex justify-content-between align-items-center">
+                        <div><i class="bi bi-folder-fill me-3"></i>Projects</div>
+                        <i class="bi bi-chevron-down opacity-50" style="font-size: 0.75rem;"></i>
+                </a>
+                <div class="collapse {%if 'my_projects' in request.path or 'project_groups' in request.path or 'repository' in request.path or 'project_submission' in request.path%}show{%endif%}"
+                        id="projectsMenu">
+                        <div class="ms-4 ps-2 border-start my-1" style="border-color: #e5e7eb !important;">
+                                <a href="{%url 'os_placeholder' 'my_projects'%}"
+                                        class="text-decoration-none d-block py-2 {%if 'my_projects' in request.path%}text-primary fw-bold{%else%}text-secondary{%endif%} sidebar-sublink">My
+                                        Projects</a>
+                                <a href="{%url 'os_placeholder' 'project_groups'%}"
+                                        class="text-decoration-none d-block py-2 {%if 'project_groups' in request.path%}text-primary fw-bold{%else%}text-secondary{%endif%} sidebar-sublink">Project
+                                        Groups</a>
+                                <a href="{%url 'os_placeholder' 'repository'%}"
+                                        class="text-decoration-none d-block py-2 {%if 'repository' in request.path%}text-primary fw-bold{%else%}text-secondary{%endif%} sidebar-sublink">Repository</a>
+                                <a href="{%url 'os_placeholder' 'project_submission'%}"
+                                        class="text-decoration-none d-block py-2 {%if 'project_submission' in request.path%}text-primary fw-bold{%else%}text-secondary{%endif%} sidebar-sublink">Project
+                                        Submission</a>
+                        </div>
+                </div>
+
+                <!-- Career Hub -->
+                <a href="#careerMenu" data-bs-toggle="collapse"
+                        class="list-group-item list-group-item-action border-0 rounded my-1 {%if 'resume_analyzer' in request.path or 'github_analyzer' in request.path or 'linkedin_analyzer' in request.path or 'ats_score' in request.path or 'skill_gap' in request.path or 'career_roadmap' in request.path or 'certifications' in request.path or 'recommended_projects' in request.path%}active text-white{%else%}text-secondary{%endif%} sidebar-link-item d-flex justify-content-between align-items-center">
+                        <div><i class="bi bi-briefcase-fill me-3"></i>Career Hub</div>
+                        <i class="bi bi-chevron-down opacity-50" style="font-size: 0.75rem;"></i>
+                </a>
+                <div class="collapse {%if 'resume_analyzer' in request.path or 'github_analyzer' in request.path or 'linkedin_analyzer' in request.path or 'ats_score' in request.path or 'skill_gap' in request.path or 'career_roadmap' in request.path or 'certifications' in request.path or 'recommended_projects' in request.path%}show{%endif%}"
+                        id="careerMenu">
+                        <div class="ms-4 ps-2 border-start my-1" style="border-color: #e5e7eb !important;">
+                                <a href="{%url 'os_placeholder' 'resume_analyzer'%}"
+                                        class="text-decoration-none d-block py-2 {%if 'resume_analyzer' in request.path%}text-primary fw-bold{%else%}text-secondary{%endif%} sidebar-sublink">Resume
+                                        Analyzer</a>
+                                <a href="{%url 'os_placeholder' 'github_analyzer'%}"
+                                        class="text-decoration-none d-block py-2 {%if 'github_analyzer' in request.path%}text-primary fw-bold{%else%}text-secondary{%endif%} sidebar-sublink">GitHub
+                                        Profile Analyzer</a>
+                                <a href="{%url 'os_placeholder' 'linkedin_analyzer'%}"
+                                        class="text-decoration-none d-block py-2 {%if 'linkedin_analyzer' in request.path%}text-primary fw-bold{%else%}text-secondary{%endif%} sidebar-sublink">LinkedIn
+                                        Analyzer</a>
+                                <a href="{%url 'os_placeholder' 'ats_score'%}"
+                                        class="text-decoration-none d-block py-2 {%if 'ats_score' in request.path%}text-primary fw-bold{%else%}text-secondary{%endif%} sidebar-sublink">ATS
+                                        Resume Score</a>
+                                <a href="{%url 'os_placeholder' 'skill_gap'%}"
+                                        class="text-decoration-none d-block py-2 {%if 'skill_gap' in request.path%}text-primary fw-bold{%else%}text-secondary{%endif%} sidebar-sublink">Skill
+                                        Gap Analysis</a>
+                                <a href="{%url 'os_placeholder' 'career_roadmap'%}"
+                                        class="text-decoration-none d-block py-2 {%if 'career_roadmap' in request.path%}text-primary fw-bold{%else%}text-secondary{%endif%} sidebar-sublink">Career
+                                        Roadmap</a>
+                                <a href="{%url 'os_placeholder' 'certifications'%}"
+                                        class="text-decoration-none d-block py-2 {%if 'certifications' in request.path%}text-primary fw-bold{%else%}text-secondary{%endif%} sidebar-sublink">Certifications</a>
+                                <a href="{%url 'os_placeholder' 'recommended_projects'%}"
+                                        class="text-decoration-none d-block py-2 {%if 'recommended_projects' in request.path%}text-primary fw-bold{%else%}text-secondary{%endif%} sidebar-sublink">Recommended
+                                        Projects</a>
+                        </div>
+                </div>
+
+                <!-- AI Hub -->
+                <a href="#aiMenu" data-bs-toggle="collapse"
+                        class="list-group-item list-group-item-action border-0 rounded my-1 {%if 'ai_assistant' in request.path or 'ai_study' in request.path or 'ai_summarizer' in request.path or 'ai_questions' in request.path or 'ai_interview' in request.path%}active text-white{%else%}text-secondary{%endif%} sidebar-link-item d-flex justify-content-between align-items-center"
+                        style="background-color: #f8fafc; border: 1px solid #e2e8f0 !important;">
+                        <div><i class="bi bi-robot me-3 text-primary"></i><span class="text-dark fw-bold">AI Hub</span>
+                        </div>
+                        <i class="bi bi-chevron-down opacity-50" style="font-size: 0.75rem;"></i>
+                </a>
+                <div class="collapse {%if 'ai_assistant' in request.path or 'ai_study' in request.path or 'ai_summarizer' in request.path or 'ai_questions' in request.path or 'ai_interview' in request.path%}show{%endif%}"
+                        id="aiMenu">
+                        <div class="ms-4 ps-2 border-start my-1" style="border-color: #cbd5e1 !important;">
+                                <a href="{%url 'os_placeholder' 'ai_assistant'%}"
+                                        class="text-decoration-none d-block py-2 {%if 'ai_assistant' in request.path%}text-primary fw-bold{%else%}text-secondary{%endif%} sidebar-sublink">AI
+                                        Assistant</a>
+                                <a href="{%url 'os_placeholder' 'ai_study'%}"
+                                        class="text-decoration-none d-block py-2 {%if 'ai_study' in request.path%}text-primary fw-bold{%else%}text-secondary{%endif%} sidebar-sublink">AI
+                                        Study Helper</a>
+                                <a href="{%url 'os_placeholder' 'ai_summarizer'%}"
+                                        class="text-decoration-none d-block py-2 {%if 'ai_summarizer' in request.path%}text-primary fw-bold{%else%}text-secondary{%endif%} sidebar-sublink">AI
+                                        Notes Summarizer</a>
+                                <a href="{%url 'os_placeholder' 'ai_questions'%}"
+                                        class="text-decoration-none d-block py-2 {%if 'ai_questions' in request.path%}text-primary fw-bold{%else%}text-secondary{%endif%} sidebar-sublink">AI
+                                        Question Generator</a>
+                                <a href="{%url 'os_placeholder' 'ai_interview'%}"
+                                        class="text-decoration-none d-block py-2 {%if 'ai_interview' in request.path%}text-primary fw-bold{%else%}text-secondary{%endif%} sidebar-sublink">AI
+                                        Interview Practice</a>
+                        </div>
+                </div>
+
+                <!-- Settings -->
+                <a href="#settingsMenu" data-bs-toggle="collapse"
+                        class="list-group-item list-group-item-action border-0 rounded my-1 {%if 'notification_settings' in request.path or 'appearance' in request.path or 'account_settings' in request.path%}active text-white{%else%}text-secondary{%endif%} sidebar-link-item d-flex justify-content-between align-items-center">
+                        <div><i class="bi bi-gear me-3"></i>Settings</div>
+                        <i class="bi bi-chevron-down opacity-50" style="font-size: 0.75rem;"></i>
+                </a>
+                <div class="collapse {%if 'notification_settings' in request.path or 'appearance' in request.path or 'account_settings' in request.path%}show{%endif%}"
+                        id="settingsMenu">
+                        <div class="ms-4 ps-2 border-start my-1" style="border-color: #e5e7eb !important;">
+                                <a href="{%url 'os_placeholder' 'notification_settings'%}"
+                                        class="text-decoration-none d-block py-2 {%if 'notification_settings' in request.path%}text-primary fw-bold{%else%}text-secondary{%endif%} sidebar-sublink">Notification
+                                        Settings</a>
+                                <a href="{%url 'os_placeholder' 'appearance'%}"
+                                        class="text-decoration-none d-block py-2 {%if 'appearance' in request.path%}text-primary fw-bold{%else%}text-secondary{%endif%} sidebar-sublink">Appearance</a>
+                                <a href="{%url 'os_placeholder' 'account_settings'%}"
+                                        class="text-decoration-none d-block py-2 {%if 'account_settings' in request.path%}text-primary fw-bold{%else%}text-secondary{%endif%} sidebar-sublink">Account
+                                        Settings</a>
+                        </div>
+                </div>
+
+        </div>
+</div>

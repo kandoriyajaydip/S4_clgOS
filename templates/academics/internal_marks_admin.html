@@ -1,0 +1,149 @@
+{%extends "base.html"%}
+{%load static%}
+{%block content%}
+<!-- Secure CSRF Token for External API bindings -->
+<meta name="csrf-token" content="{{csrf_token}}">
+<div class="container-fluid p-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold text-dark mb-1">
+                <i class="bi bi-file-earmark-bar-graph text-primary me-2"></i>Internal Marks Import
+            </h4>
+            <p class="text-muted small mb-0">Upload and synchronize PDF results unconditionally to student profiles.</p>
+        </div>
+    </div>
+
+    <!-- Alert Messaging -->
+    {% if messages %}
+    <div class="mb-4">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show rounded-3 shadow-sm border-0"
+            role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="row g-4 mb-4">
+        <!-- Upload Form -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold text-dark mb-4">Upload Results PDF</h5>
+                    <form action="{% url 'internal_marks_router' %}" method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label fw-bold text-muted small">Select Test</label>
+                            <select class="form-select rounded-3 bg-light border-0 py-2" name="test_type" required>
+                                <option value="" disabled selected>-- Choose Test --</option>
+                                <option value="T1">T1 (Test 1)</option>
+                                <option value="T2">T2 (Test 2)</option>
+                                <option value="T3">T3 (Test 3)</option>
+                                <option value="T4">T4 (Test 4)</option>
+                            </select>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-muted small">Select Subject</label>
+                            <select class="form-select rounded-3 bg-light border-0 py-2" name="subject" required>
+                                <option value="" disabled selected>-- Choose Subject --</option>
+                                <option value="DM">DM</option>
+                                <option value="TOC">TOC</option>
+                                <option value="Python-II">Python-II</option>
+                                <option value="FSD-II">FSD-II</option>
+                                <option value="COA">COA</option>
+                            </select>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-muted small">Upload PDF File</label>
+                            <input class="form-control rounded-3 bg-light border-0 py-2 pt-1" type="file"
+                                name="pdf_file" accept="application/pdf" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary fw-bold w-100 rounded-pill py-2 shadow-sm">
+                            <i class="bi bi-cloud-arrow-up me-2"></i>Import Marks
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Statistics -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 h-100 pb-3"
+                style="background: linear-gradient(135deg, var(--bs-primary) 0%, #3a7bd5 100%);">
+                <div class="card-body p-4 text-white">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="fw-bold mb-0">System Architecture</h5>
+                        <div class="bg-white bg-opacity-25 rounded-circle p-2 d-flex align-items-center justify-content-center"
+                            style="width: 48px; height: 48px;">
+                            <i class="bi bi-cpu fs-4 text-white"></i>
+                        </div>
+                    </div>
+                    <p style="opacity: 0.9; font-size: 0.95rem;">Upload a generated GTU/Standard Internal Marks PDF
+                        directly. The core backend pipeline iterates rows strictly extracting Student Enrollment Numbers
+                        locking marks to their isolated profiles.</p>
+
+                    <div class="mt-4 p-3 bg-white bg-opacity-10 rounded-3">
+                        <h6 class="fw-bold mb-2"><i
+                                class="bi bi-lightning-charge-fill text-warning me-2"></i>Auto-Duplicate Avoidance</h6>
+                        <p class="small mb-0 opacity-75">Existing data dynamically updates. No duplicate rows will be
+                            forced upon accidental re-uploads.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- History Table -->
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-header bg-white border-bottom p-4">
+            <h5 class="fw-bold text-dark mb-0"><i class="bi bi-clock-history me-2 text-primary"></i>Upload History</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light text-muted small text-uppercase">
+                        <tr>
+                            <th class="ps-4 py-3">Timestamp</th>
+                            <th class="py-3">Test</th>
+                            <th class="py-3">Subject</th>
+                            <th class="py-3">Uploaded By</th>
+                            <th class="py-3 text-end pe-4">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for upload in uploads %}
+                        <tr>
+                            <td class="ps-4">
+                                <span class="fw-medium text-dark">{{ upload.uploaded_at|date:"M d, Y" }}</span><br>
+                                <span class="text-muted small">{{ upload.uploaded_at|time:"H:i" }}</span>
+                            </td>
+                            <td>
+                                <span class="badge bg-primary text-white rounded-pill px-3 py-2">
+                                    {{ upload.test_type }}
+                                </span>
+                            </td>
+                            <td class="fw-medium text-dark">{{ upload.subject }}</td>
+                            <td class="text-secondary">{{ upload.uploaded_by.username|default:"System" }}</td>
+                            <td class="text-end pe-4">
+                                <span class="badge bg-success fw-medium"><i
+                                        class="bi bi-check-circle me-1"></i>Imported</span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox fs-2 d-block mb-3 opacity-50"></i>
+                                No uploads recorded yet.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{%endblock%}

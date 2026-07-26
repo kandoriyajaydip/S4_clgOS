@@ -1,0 +1,74 @@
+{%extends 'base.html'%}
+{%load static%}
+
+{%block title%}Timetable - ClgOS{%endblock%}
+
+{%block content%}
+<!-- Top Header with Dropdown -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold text-dark mb-0">Class Timetables</h3>
+
+    <div class="d-flex align-items-center gap-3">
+        {%if request.user.is_superuser or request.user.is_staff%}
+        <a href="{%url 'timetable_management'%}"
+            class="btn btn-light bg-white border rounded-pill shadow-sm px-4 fw-semibold text-dark hover-lift">
+            <i class="bi bi-gear-fill me-2 text-secondary"></i> Manage Timetable
+        </a>
+        {%else%}
+        {%for group in request.user.groups.all%}
+        {%if group.name == 'Admin' or group.name == 'Faculty'%}
+        <a href="{%url 'timetable_management'%}"
+            class="btn btn-light bg-white border rounded-pill shadow-sm px-4 fw-semibold text-dark hover-lift">
+            <i class="bi bi-gear-fill me-2 text-secondary"></i> Manage Timetable
+        </a>
+        {%endif%}
+        {%endfor%}
+        {%endif%}
+
+        <div class="dropdown">
+            <button class="btn btn-light bg-white border rounded-pill shadow-sm px-4 fw-semibold dropdown-toggle"
+                type="button" id="ttDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="bi bi-list-task me-2 text-primary"></i> Current Timetable
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end border-0 shadow py-2" aria-labelledby="ttDropdown"
+                style="border-radius: 12px; min-width: 200px;">
+                <li class="px-3 py-2 text-muted fw-bold" style="font-size: 0.8rem; letter-spacing: 0.5px;">SELECT
+                    DIVISION
+                </li>
+                {%for division in all_divisions%}
+                <li>
+                    <a class="dropdown-item fw-medium py-2 d-flex justify-content-between align-items-center {%if division == target_div%}bg-primary text-white rounded mx-2 mb-1{%endif%}"
+                        href="{%url 'timetable_view_division' division%}">
+                        <span>{{division}}</span>
+                        {%if division == target_div%}
+                        <i class="bi bi-check-circle-fill"></i>
+                        {%endif%}
+                    </a>
+                </li>
+                {%endfor%}
+            </ul>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="row w-100 mx-0">
+    <div class="col-12 px-0">
+        <div class="d-flex flex-column align-items-center justify-content-center bg-white"
+            style="min-height: 60vh; border-radius: 16px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02); padding: 4rem; text-align: center;">
+            <div
+                style="width: 140px; height: 140px; background: #f8fafc; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 2rem;">
+                <i class="bi bi-clock-history fs-1 text-primary" style="opacity: 0.8 !important;"></i>
+            </div>
+            <h2 class="fw-bold text-dark mb-3">Timetable Not Available</h2>
+            <p class="text-muted mb-4" style="max-width: 500px; font-size: 1.1rem; line-height: 1.6;">
+                The timetable for this division has not been uploaded yet. Please check back later or contact your
+                department.
+            </p>
+            <a href="{%url 'home'%}" class="btn btn-primary px-5 py-3 rounded-pill shadow-sm fw-bold fs-6">
+                <i class="bi bi-arrow-left me-2"></i> Return to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+{%endblock%}

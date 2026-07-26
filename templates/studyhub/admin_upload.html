@@ -1,0 +1,255 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<meta name="csrf-token" content="{{ csrf_token }}">
+<div class="container-fluid p-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold text-dark mb-1">
+                <i class="bi bi-cloud-arrow-up text-primary me-2"></i>Study Hub Management
+            </h4>
+            <p class="text-muted small mb-0">Directly ingest resources into the AI-Powered Study Hub database index.</p>
+        </div>
+    </div>
+
+    <!-- Alert Messaging -->
+    {% if messages %}
+    <div class="mb-4">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show rounded-3 shadow-sm border-0"
+            role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="row g-4 mb-4">
+        <!-- Upload Form -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold text-dark mb-4">Ingest New Resource</h5>
+                    <form action="{% url 'studyhub_admin_upload' %}" method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        <h6 class="fw-bold text-primary mb-3 mt-2"><i class="bi bi-geo-alt me-2"></i>Academic Routing
+                            Hierarchy</h6>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold text-muted small">Academic Year</label>
+                                <select class="form-select rounded-3 bg-light border-0 py-2" name="sy" required>
+                                    <option value="" disabled selected>-- Select --</option>
+                                    <option value="FY">FY</option>
+                                    <option value="SY-1">SY-1</option>
+                                    <option value="SY-2">SY-2</option>
+                                    <option value="SY-3">SY-3</option>
+                                    <option value="SY-4">SY-4</option>
+                                    <option value="TY">TY</option>
+                                    <option value="LY">LY</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold text-muted small">Semester</label>
+                                <select class="form-select rounded-3 bg-light border-0 py-2" name="semester" required>
+                                    <option value="" disabled selected>-- Select --</option>
+                                    <option value="SEM-1">SEM-1</option>
+                                    <option value="SEM-2">SEM-2</option>
+                                    <option value="SEM-3">SEM-3</option>
+                                    <option value="SEM-4">SEM-4</option>
+                                    <option value="SEM-5">SEM-5</option>
+                                    <option value="SEM-6">SEM-6</option>
+                                    <option value="SEM-7">SEM-7</option>
+                                    <option value="SEM-8">SEM-8</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold text-muted small">Branch</label>
+                                <select class="form-select rounded-3 bg-light border-0 py-2" name="branch" required>
+                                    <option value="" disabled selected>-- Select --</option>
+                                    <option value="CE">CE</option>
+                                    <option value="CSE">CSE</option>
+                                    <option value="IT">IT</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <h6 class="fw-bold text-primary mb-3 mt-4"><i class="bi bi-journal-bookmark me-2"></i>Module
+                            Classification</h6>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold text-muted small">Subject</label>
+                                <input type="text" class="form-control rounded-3 bg-light border-0 py-2" name="subject"
+                                    placeholder="e.g. COA" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold text-muted small">Faculty Name</label>
+                                <input type="text" class="form-control rounded-3 bg-light border-0 py-2" name="faculty"
+                                    placeholder="e.g. J. Doe" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold text-muted small">Resource Type</label>
+                                <select class="form-select rounded-3 bg-light border-0 py-2" name="resource_type"
+                                    required>
+                                    <option value="" disabled selected>-- Select Type --</option>
+                                    <option value="notes">Notes</option>
+                                    <option value="question_bank">Question Bank</option>
+                                    <option value="books">Books & Resources</option>
+                                    <option value="syllabus">Syllabus</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <h6 class="fw-bold text-primary mb-3 mt-4"><i class="bi bi-tags me-2"></i>Resource Metadata
+                            (Optional)</h6>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold text-muted small">Chapter</label>
+                                <input type="text" class="form-control rounded-3 bg-light border-0 py-2" name="chapter"
+                                    placeholder="Optional">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold text-muted small">Unit</label>
+                                <input type="text" class="form-control rounded-3 bg-light border-0 py-2" name="unit"
+                                    placeholder="Optional">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold text-muted small">Test / Context</label>
+                                <input type="text" class="form-control rounded-3 bg-light border-0 py-2" name="test"
+                                    placeholder="Optional">
+                            </div>
+                        </div>
+
+                        <h6 class="fw-bold text-primary mb-3 mt-4"><i class="bi bi-file-earmark-pdf me-2"></i>Document
+                            Upload</h6>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-12">
+                                <label class="form-label fw-bold text-muted small">Resource Title</label>
+                                <input type="text" class="form-control rounded-3 bg-light border-0 py-2" name="title"
+                                    placeholder="Explicit title describing resource" required>
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label fw-bold text-muted small">Short Description (Optional)</label>
+                                <textarea class="form-control rounded-3 bg-light border-0 py-2" name="description"
+                                    rows="2" placeholder="Provide context..."></textarea>
+                            </div>
+                            <div class="col-md-12 mt-4">
+                                <label class="form-label fw-bold text-muted small">Upload PDF File</label>
+                                <input class="form-control rounded-3 bg-light border-0 py-2 pt-1" type="file"
+                                    name="file" accept="application/pdf" required>
+                                <small class="text-muted d-block mt-2"><i class="bi bi-info-circle me-1"></i>File will
+                                    be aggressively indexed dynamically bypassing folder routing.</small>
+                            </div>
+                        </div>
+
+                        <div class="mt-5">
+                            <button type="submit" class="btn btn-primary fw-bold w-100 rounded-pill py-3 shadow-sm">
+                                <i class="bi bi-cloud-arrow-up-fill me-2 fs-5"></i>Save into AI Index
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Info Sidebar -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 h-100 pb-3"
+                style="background: linear-gradient(135deg, var(--bs-primary) 0%, #3a7bd5 100%);">
+                <div class="card-body p-4 text-white">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="fw-bold mb-0">Hub Indexing Architecture</h5>
+                        <div class="bg-white bg-opacity-25 rounded-circle p-2 d-flex align-items-center justify-content-center"
+                            style="width: 48px; height: 48px;">
+                            <i class="bi bi-diagram-3 fs-4 text-white"></i>
+                        </div>
+                    </div>
+                    <p style="opacity: 0.9; font-size: 0.95rem;">
+                        This module bypasses all legacy folder constraints (like Drive). Materials uploaded here are
+                        forcefully mapped into the global AI-Ready relational database allowing immediate cross-platform
+                        discovery.
+                    </p>
+
+                    <div class="mt-4 p-3 bg-white bg-opacity-10 rounded-3">
+                        <h6 class="fw-bold mb-2"><i class="bi bi-clock-history text-warning me-2"></i>Real-Time
+                            Propagation</h6>
+                        <p class="small mb-0 opacity-75">Once ingested, students actively logged into the matched SY and
+                            Semester instantly acquire access locally inside their Hub.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- History Table -->
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-header bg-white border-bottom p-4">
+            <h5 class="fw-bold text-dark mb-0"><i class="bi bi-server me-2 text-primary"></i>Global Upload Index</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light text-muted small text-uppercase">
+                        <tr>
+                            <th class="ps-4 py-3">Timestamp</th>
+                            <th class="py-3">Type</th>
+                            <th class="py-3">Title</th>
+                            <th class="py-3">Subject</th>
+                            <th class="py-3">Author</th>
+                            <th class="py-3 text-end">Metrics</th>
+                            <th class="py-3 text-end pe-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in recent_uploads %}
+                        <tr>
+                            <td class="ps-4">
+                                <span class="fw-medium text-dark">{{ item.uploaded_at|date:"M d, Y" }}</span><br>
+                                <span class="text-muted small">{{ item.uploaded_at|time:"H:i" }}</span>
+                            </td>
+                            <td>
+                                <span class="badge bg-primary text-white rounded-pill px-3 py-2 text-capitalize">
+                                    {% if item.resource_type == 'question_bank' %}
+                                    Question Bank
+                                    {% else %}
+                                    {{ item.resource_type|title }}
+                                    {% endif %}
+                                </span>
+                            </td>
+                            <td class="fw-bold text-dark">
+                                {{ item.title }}<br>
+                                <span class="fw-normal text-muted small">{{ item.sy }} · {{ item.semester }}</span>
+                            </td>
+                            <td class="fw-medium text-secondary">{{ item.subject }}</td>
+                            <td class="text-secondary">{{ item.faculty }}</td>
+                            <td class="text-end text-muted small">
+                                <i class="bi bi-eye me-1"></i>{{ item.views }}<br>
+                                <i class="bi bi-download me-1"></i>{{ item.downloads }}
+                            </td>
+                            <td class="text-end pe-4">
+                                <form action="{% url 'studyhub_admin_delete' item.id %}" method="POST" class="d-inline"
+                                    onsubmit="return confirm('WARNING: Are you absolutely guaranteed you want to securely eradicate this document out of the physical OS architecture permanently?');">
+                                    {% csrf_token %}
+                                    <button type="submit"
+                                        class="btn btn-sm btn-outline-danger shadow-sm rounded-3 px-3"><i
+                                            class="bi bi-trash-fill"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                <i class="bi bi-box-seam fs-2 d-block mb-3 opacity-50"></i>
+                                No materials indexed inside the database.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
