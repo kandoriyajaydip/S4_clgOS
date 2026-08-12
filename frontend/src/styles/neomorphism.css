@@ -1,0 +1,35 @@
+/* ==================================================================
+ * CDSE v1.0
+ * NEOMORPHISM ENGINE
+ * ================================================================== */
+
+.cdse-neo-card {
+    background: var(--bg-surface);
+    border-radius: var(--radius-lg);
+    box-shadow: 8px 8px 16px var(--neo-shadow), -8px -8px 16px var(--neo-highlight);
+}
+
+.cdse-neo-inset {
+    background: var(--bg-app);
+    border-radius: var(--radius-md);
+    box-shadow: inset 6px 6px 12px var(--neo-shadow), inset -6px -6px 12px var(--neo-highlight);
+}
+
+.cdse-neo-button {
+    background: var(--bg-surface);
+    border-radius: var(--radius-pill);
+    box-shadow: 4px 4px 8px var(--neo-shadow), -4px -4px 8px var(--neo-highlight);
+    transition: all 0.2s ease;
+    padding: var(--space-2) var(--space-3);
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--text-primary);
+    border: none;
+}
+
+.cdse-neo-button:active {
+    box-shadow: inset 4px 4px 8px var(--neo-shadow), inset -4px -4px 8px var(--neo-highlight);
+}

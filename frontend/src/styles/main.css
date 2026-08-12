@@ -1,0 +1,31 @@
+/* ==================================================================
+ * CLGOS DESIGN SYSTEM ENGINE (CDSE) v1.0
+ * MASTER ORCHESTRATOR
+ * ================================================================== */
+
+/* 1. Core Structure */
+@import './variables.css';
+@import '../themes/light.css';
+
+/* 2. Visual Layering */
+@import './colors.css';
+@import './gradients.css';
+@import './typography.css';
+
+/* 3. Physics & Boundaries */
+@import './spacing.css';
+@import './layout.css';
+
+/* 4. Elevations & Materials */
+@import './shadows.css';
+@import './glassmorphism.css';
+@import './neomorphism.css';
+
+/* 5. Interactions */
+@import './animations.css';
+@import './transitions.css';
+@import './cursor.css';
+@import './scrollbar.css';
+
+/* (Optional) Dark mode can be mapped via dynamic Javascript class toggles */
+@import '../themes/dark.css';

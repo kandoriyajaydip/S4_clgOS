@@ -1,0 +1,51 @@
+/* ==================================================================
+ * CDSE v1.0
+ * FUNCTIONAL COLORS
+ * ================================================================== */
+
+/* Texts */
+.cdse-text-primary {
+    color: var(--text-primary);
+}
+
+.cdse-text-secondary {
+    color: var(--text-secondary);
+}
+
+.cdse-text-tertiary {
+    color: var(--text-tertiary);
+}
+
+.cdse-text-accent {
+    color: var(--action-primary);
+}
+
+/* Backgrounds */
+.cdse-bg-app {
+    background-color: var(--bg-app);
+}
+
+.cdse-bg-surface {
+    background-color: var(--bg-surface);
+}
+
+.cdse-bg-panel {
+    background-color: var(--bg-panel);
+}
+
+/* Accents */
+.cdse-bg-brand-100 {
+    background-color: var(--primary-100);
+}
+
+.cdse-bg-brand-300 {
+    background-color: var(--primary-300);
+}
+
+.cdse-bg-brand-500 {
+    background-color: var(--primary-500);
+}
+
+.cdse-bg-brand-700 {
+    background-color: var(--primary-700);
+}

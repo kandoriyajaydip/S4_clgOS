@@ -1,0 +1,91 @@
+<div class="card border-0 shadow-sm rounded-4 h-100">
+    <div class="position-relative bg-light rounded-top-4 d-flex align-items-center justify-content-center overflow-hidden"
+        style="height: 160px;">
+        {% if mat.thumbnail %}
+        <img src="{{ mat.thumbnail.url }}" class="img-fluid w-100 h-100 object-fit-cover" alt="Thumbnail">
+        {% else %}
+        <div class="text-center">
+            <i class="bi bi-file-earmark-text text-primary opacity-50" style="font-size: 4rem;"></i>
+            <div class="mt-2 fw-bold text-primary opacity-75 small">PDF DOCUMENT</div>
+        </div>
+        {% endif %}
+
+        <!-- Action Overlay -->
+        <div class="position-absolute top-0 end-0 p-2 d-flex flex-column gap-2">
+            <button class="btn btn-sm btn-white text-danger rounded-circle shadow-sm" style="width: 32px; height: 32px;"
+                title="Favorite">
+                <i class="bi bi-heart"></i>
+            </button>
+            <button class="btn btn-sm btn-white text-secondary rounded-circle shadow-sm"
+                style="width: 32px; height: 32px;" title="Bookmark">
+                <i class="bi bi-bookmark"></i>
+            </button>
+        </div>
+
+        <!-- Type Badge -->
+        <div class="position-absolute bottom-0 start-0 p-2">
+            <span class="badge bg-dark bg-opacity-75 rounded-pill px-2 py-1 shadow-sm">
+                <i class="bi bi-star-fill text-warning me-1 small"></i>Featured
+            </span>
+        </div>
+    </div>
+
+    <div class="card-body p-4">
+        <div class="d-flex justify-content-between mb-2">
+            <span class="text-primary fw-bold" style="font-size: 0.75rem;"><i class="bi bi-folder2-open me-1"></i>
+                {{ mat.subject }}
+            </span>
+            <span class="text-muted" style="font-size: 0.75rem;">
+                {{ mat.uploaded_at|date:"M d" }}
+            </span>
+        </div>
+        <h5 class="fw-bold text-dark mb-1 text-truncate" title="{{ mat.title }}">
+            {{ mat.title }}
+        </h5>
+        <p class="text-muted small mb-3">
+            <i class="bi bi-person me-1"></i>
+            {{ mat.faculty|default:"System Global" }}
+        </p>
+
+        <!-- Metrics Row -->
+        <div class="d-flex align-items-center text-muted mb-4" style="font-size: 0.75rem;">
+            <span class="d-flex align-items-center me-3" title="Views">
+                <i class="bi bi-eye text-secondary me-1"></i>
+                {{ mat.views }}
+            </span>
+            <span class="d-flex align-items-center me-3" title="Downloads">
+                <i class="bi bi-download text-secondary me-1"></i>
+                {{ mat.downloads }}
+            </span>
+            <span class="d-flex align-items-center" title="File Size">
+                <i class="bi bi-hdd text-secondary me-1"></i>
+                {{ mat.file.size|filesizeformat }}
+            </span>
+        </div>
+    </div>
+
+    <!-- Action Footer -->
+    <div class="card-footer bg-white border-top-0 p-4 pt-0">
+        <div class="row g-2">
+            <div class="col-5">
+                <a href="{% url 'studyhub_pdf_viewer' mat.pk %}"
+                    class="btn btn-primary w-100 fw-bold rounded-pill shadow-sm px-0">
+                    <i class="bi bi-book-half me-1"></i>Read
+                </a>
+            </div>
+            <div class="col-5">
+                <a href="{% url 'studyhub_ai_chat' mat.pk %}"
+                    class="btn btn-dark w-100 fw-bold rounded-pill shadow-sm px-0 text-truncate">
+                    <i class="bi bi-robot text-warning"></i> AI
+                </a>
+            </div>
+            <div class="col-2">
+                <a href="{{ mat.file.url }}" download
+                    class="btn btn-light w-100 fw-bold border rounded-pill text-muted px-0 text-center shadow-sm">
+                    <i class="bi bi-cloud-arrow-down"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+</div>

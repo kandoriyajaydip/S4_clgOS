@@ -1,0 +1,40 @@
+/* ==================================================================
+ * CDSE v1.0
+ * INERTIA SCROLLBAR PHYSICS
+ * ================================================================== */
+
+/* Global Smooth Behavior Native Override */
+html {
+    scroll-behavior: smooth;
+}
+
+/* Chromium Glass Scrollbar */
+::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(248, 247, 245, 0.5);
+    /* Neutral 100 base */
+    backdrop-filter: blur(8px);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--primary-300);
+    border-radius: 10px;
+    border: 3px solid rgba(248, 247, 245, 0.5);
+    /* Fake padding */
+    background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--primary-500);
+    border: 2px solid rgba(248, 247, 245, 0.5);
+}
+
+/* Firefox Compatibility fallback */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--primary-300) transparent;
+}

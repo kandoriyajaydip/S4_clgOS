@@ -1,0 +1,28 @@
+/* ==================================================================
+ * CDSE v1.0
+ * LIGHT THEME CORE
+ * ================================================================== */
+:root {
+    /* Structural Surfaces */
+    --bg-app: #f8f7f5;
+    --bg-surface: rgba(255, 255, 255, 0.95);
+    --bg-panel: rgba(255, 255, 255, 0.95);
+
+    /* Typography Nodes */
+    --text-primary: #1f2937;
+    --text-secondary: #475569;
+    --text-tertiary: #475569;
+
+    /* Interaction Colors */
+    --action-primary: #6d8cbe;
+    --action-hover: #4e6b9a;
+
+    /* Glassmorphism Channels */
+    --glass-surface: rgba(255, 255, 255, 0.95);
+    --glass-surface-hover: rgba(255, 255, 255, 1);
+    --glass-border: #dbe5ef;
+
+    /* Neomorphism Engine */
+    --neo-highlight: rgba(255, 255, 255, 1);
+    --neo-shadow: rgba(0, 0, 0, 0.05);
+}

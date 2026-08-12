@@ -1,0 +1,46 @@
+/* ==================================================================
+ * CDSE v1.0
+ * VARIABLES & METRICS
+ * ================================================================== */
+:root {
+    /* Golden Ratio Constants */
+    --phi: 1.618;
+    --phi-inv: 0.618;
+
+    /* Raw Color Palettes */
+    --primary-100: #cedae7;
+    --primary-300: #b5cee5;
+    --primary-500: #9eb8d2;
+    --primary-700: #6d8cbe;
+
+    --neutral-100: #f8f7f5;
+    --neutral-300: #f5f5f5;
+    --neutral-500: #ececec;
+    --neutral-700: #d6d6d6;
+
+    --dark-100: #232323;
+    --dark-300: #171717;
+    --dark-500: #0f0f0f;
+
+    /* Metric Spacing (Base 8px scaled by Phi) */
+    --space-0: 0rem;
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 1rem;
+    --space-4: 1.618rem;
+    --space-5: 2.618rem;
+    --space-6: 4.236rem;
+    --space-7: 6.854rem;
+
+    /* Default Border Radii */
+    --radius-sm: 8px;
+    --radius-md: 16px;
+    --radius-lg: 24px;
+    /* Defined by architecture */
+    --radius-pill: 9999px;
+
+    /* Shared Blurs */
+    --blur-md: 12px;
+    --blur-lg: 20px;
+    /* Defined by architecture */
+}

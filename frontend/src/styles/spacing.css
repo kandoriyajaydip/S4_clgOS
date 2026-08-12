@@ -1,0 +1,73 @@
+/* ==================================================================
+ * CDSE v1.0
+ * SPACING & GOLDEN RATIO HIERARCHY
+ * ================================================================== */
+
+/* 100% Native Base Margin Controls mapped to Phi Constants */
+.cdse-p-1 {
+    padding: var(--space-1);
+}
+
+.cdse-p-2 {
+    padding: var(--space-2);
+}
+
+.cdse-p-3 {
+    padding: var(--space-3);
+}
+
+.cdse-p-4 {
+    padding: var(--space-4);
+}
+
+.cdse-p-5 {
+    padding: var(--space-5);
+}
+
+.cdse-p-6 {
+    padding: var(--space-6);
+}
+
+.cdse-m-1 {
+    margin: var(--space-1);
+}
+
+.cdse-m-2 {
+    margin: var(--space-2);
+}
+
+.cdse-m-3 {
+    margin: var(--space-3);
+}
+
+.cdse-m-4 {
+    margin: var(--space-4);
+}
+
+.cdse-pt-4 {
+    padding-top: var(--space-4);
+}
+
+.cdse-pb-4 {
+    padding-bottom: var(--space-4);
+}
+
+.cdse-mt-4 {
+    margin-top: var(--space-4);
+}
+
+.cdse-mb-4 {
+    margin-bottom: var(--space-4);
+}
+
+/* Z-Pattern Structural Bound Mappings */
+.cdse-z-pattern-container {
+    padding-left: var(--space-5);
+    padding-right: var(--space-5);
+    max-width: 1440px;
+    margin: 0 auto;
+}
+
+.cdse-minimal-gap {
+    gap: var(--space-4);
+}

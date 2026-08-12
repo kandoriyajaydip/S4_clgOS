@@ -1,0 +1,37 @@
+/* ==================================================================
+ * CDSE v1.0
+ * TRANSITION PHYSICS
+ * ================================================================== */
+
+:root {
+    /* Strict VisionOS Spring Physics */
+    --transition-fluid: all 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+    --transition-fast: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-bounce: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.cdse-transition-fluid {
+    transition: var(--transition-fluid);
+}
+
+.cdse-transition-fast {
+    transition: var(--transition-fast);
+}
+
+.cdse-hover-scale {
+    transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.cdse-hover-scale:hover {
+    transform: scale(1.02);
+    transition: var(--transition-bounce);
+}
+
+.cdse-hover-lift {
+    transition: transform 0.4s var(--transition-fluid), box-shadow 0.4s var(--transition-fluid);
+}
+
+.cdse-hover-lift:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 25px -5px var(--neo-shadow);
+}

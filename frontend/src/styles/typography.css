@@ -1,0 +1,83 @@
+/* ==================================================================
+ * CDSE v1.0
+ * TYPOGRAPHY ENGINE
+ * ================================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&family=Manrope:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Poppins:wght@300;400;500;600&display=swap');
+
+/* Golden Ratio Scales Native Map */
+.cdse-text-xs {
+    font-size: 0.75rem;
+}
+
+.cdse-text-sm {
+    font-size: 0.875rem;
+}
+
+.cdse-text-base {
+    font-size: 1rem;
+}
+
+.cdse-text-md {
+    font-size: 1.125rem;
+}
+
+.cdse-text-lg {
+    font-size: 1.25rem;
+}
+
+.cdse-text-xl {
+    font-size: var(--space-4);
+}
+
+/* 1.618rem */
+.cdse-text-2xl {
+    font-size: var(--space-5);
+}
+
+/* 2.618rem */
+
+/* Font Family Classes */
+.cdse-font-inter {
+    font-family: 'Inter', sans-serif;
+}
+
+.cdse-font-poppins {
+    font-family: 'Poppins', sans-serif;
+}
+
+.cdse-font-manrope {
+    font-family: 'Manrope', sans-serif;
+}
+
+.cdse-font-playfair {
+    font-family: 'Playfair Display', serif;
+}
+
+.cdse-font-cormorant {
+    font-family: 'Cormorant Garamond', serif;
+}
+
+/* Structural Hierarchies */
+.cdse-title,
+.cdse-heading-display {
+    font-family: 'Playfair Display', serif;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+}
+
+.cdse-body-text {
+    font-family: 'Inter', sans-serif;
+    color: var(--text-tertiary);
+    line-height: 1.6;
+    letter-spacing: -0.01em;
+}
+
+/* Subtle Labels */
+.cdse-label-muted {
+    font-family: 'Manrope', sans-serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
